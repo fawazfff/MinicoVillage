@@ -1,25 +1,25 @@
 # Minico Village
 
-Tell one villager a secret. Watch the whole village react.
+A tiny 2D village game. Three villagers share one brain: **Minico M1.1**
+(350M) running entirely in your browser. No server, no API key.
 
-Three villagers (merchant, guard, healer) share one tiny brain: **Minico M1.1**
-(`Mincofficial/Minico-M1.1-ONNX`, q4) running entirely in your browser via
-Transformers.js, WebGPU preferred with WASM fallback. No server, no API key.
-Once loaded, your words never leave the tab.
+**Quest:** earn Gord the Guard's trust and get through the north gate before
+night falls (4 minutes). Buy an apple from Mara, gift it to Gord, be kind,
+drink Hana's tea for more time, and mind what secrets you tell: rumours
+travel between villagers and trust falls.
 
-## How it uses Minico
-- Every villager reply is generated locally by Minico M1.1 with constrained
-  per-villager facts, mood, trust, coins, gate state and heard rumours.
-- The thinking on/off switch is exposed in the UI (`enable_thinking`).
-- Model action tags (`[SELL]`, `[HEAL]`, `[OPEN_GATE]`, `[REFUSE]`) are parsed
-  and validated deterministically before game state changes.
-- Rumours spread between villagers and lower trust; the guard may refuse the gate.
-- A clearly labelled scripted demo brain exists only as a fallback if the
-  294 MB model cannot load; it is never presented as Minico.
+## Play
+- WASD / arrow keys, tap or click to walk, joystick + TALK button on phone
+- Walk up to Mara, Gord or Hana and press E (or TALK)
+- Say anything in the dialogue box, or use the suggested lines
+- Thinking toggle switches Minico M1.1 reasoning on/off
 
-## Run
-Serve this folder statically, e.g. `python3 -m http.server`, open the page,
-click **Load Minico brain**.
+## How the model is used
+`Mincofficial/Minico-M1.1-ONNX` q4 via Transformers.js, WebGPU preferred,
+WASM fallback. Each villager reply is generated locally from that villager's
+facts, mood, trust and rumours heard. Action tags ([SELL], [HEAL],
+[OPEN_GATE], [REFUSE]) are parsed and validated by game rules before any
+state changes, so the model cannot cheat the quest. A clearly labelled
+scripted demo brain is only a fallback to learn the village.
 
-Model licence: LFM Open License v1.0. Built for the Minico Hackathon,
-31 Dec 2026.
+Built for the Minico Hackathon. Model under LFM Open License v1.0.

@@ -1,153 +1,638 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Minico Village — one tiny brain, three villagers</title>
-<meta name="description" content="Tell one villager a secret. Watch the whole village react. Minico M1.1 runs entirely in your browser.">
+<meta name="description" content="A tiny 2D village game. Three villagers share one Minico M1.1 brain running in your browser. Earn the guard's trust and leave before night.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#f3ead8;color:#2b2118}
-header{padding:18px 16px 8px;text-align:center}h1{margin:0;font-size:34px;letter-spacing:.5px}.sub{font-style:italic;color:#6b5844;margin:6px}
-main{max-width:980px;margin:auto;padding:12px;display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
-@media(max-width:760px){main{grid-template-columns:1fr}}
-.card{background:#fffaf0;border:2px solid #2b2118;border-radius:14px;padding:14px;box-shadow:4px 4px 0 #2b2118}
-canvas{width:100%;height:auto;display:block;background:#b7d69a;border-radius:10px;border:1px solid #2b2118}
-button{font:inherit;background:#2b2118;color:#fffaf0;border:0;border-radius:999px;padding:10px 16px;cursor:pointer}button:disabled{opacity:.45}
-button.alt{background:#fffaf0;color:#2b2118;border:2px solid #2b2118}
-.villagers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.v{border:2px solid #2b2118;border-radius:10px;padding:8px;background:#fff;cursor:pointer;text-align:center}.v.sel{background:#ffe08a}
-.mood{font-size:13px;color:#6b5844}.bar{height:8px;background:#e5d9c3;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#c2410c}
-#log{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
-.msg{padding:9px 11px;border-radius:12px;max-width:92%;line-height:1.35}.you{align-self:flex-end;background:#2b2118;color:#fff}.npc{align-self:flex-start;background:#efe3cb}.sys{align-self:center;background:#ffe08a;font-size:14px;text-align:center}
-form{display:flex;gap:8px;margin-top:10px}input{flex:1;font:inherit;padding:11px;border:2px solid #2b2118;border-radius:999px;min-width:0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chip{font-size:14px;padding:7px 10px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-#status{font-size:14px;color:#6b5844}progress{width:100%}
-.switch{display:flex;gap:8px;align-items:center}.pill{border:2px solid #2b2118;border-radius:999px;padding:4px 10px;background:#fff}
-footer{text-align:center;padding:16px;color:#6b5844;font-size:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2b1a;font-family:Nunito,system-ui,sans-serif;color:#2b2118}
+#wrap{position:fixed;inset:0}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;z-index:5}
+#objective{top:12px;left:12px;background:#fff7e0;border:3px solid #2b2118;border-radius:14px;padding:9px 14px;box-shadow:4px 4px 0 rgba(0,0,0,.35);max-width:min(430px,62vw)}
+#objective b{font-family:Fredoka,sans-serif;font-size:17px;letter-spacing:.3px;display:block}
+#objective span{font-size:13px;font-weight:700;color:#6b5844}
+#stats{top:12px;right:12px;display:flex;gap:8px;align-items:center}
+.pill{background:#fff7e0;border:3px solid #2b2118;border-radius:999px;padding:6px 13px;font-family:Fredoka,sans-serif;font-weight:600;font-size:15px;box-shadow:3px 3px 0 rgba(0,0,0,.35);white-space:nowrap}
+.pill.warn{background:#ffd9d0}
+.iconbtn{width:42px;height:42px;border-radius:50%;border:3px solid #2b2118;background:#fff7e0;font-size:18px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.35);padding:0}
+.iconbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.35)}
+#brainbar{bottom:12px;left:12px;display:flex;gap:8px;align-items:center}
+#brainbar .pill{font-size:13px}
+button{font-family:Nunito,sans-serif;font-weight:800;cursor:pointer}
+.bigbtn{background:#c2410c;color:#fff7e0;border:3px solid #2b2118;border-radius:999px;padding:12px 22px;font-size:16px;box-shadow:4px 4px 0 #2b2118}
+.bigbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #2b2118}
+.bigbtn.alt{background:#fff7e0;color:#2b2118}
+.bigbtn:disabled{opacity:.5;cursor:wait}
+/* dialogue */
+#dialogue{position:absolute;z-index:8;left:50%;transform:translateX(-50%);bottom:14px;width:min(760px,calc(100vw - 20px));background:#fff7e0;border:3px solid #2b2118;border-radius:18px;box-shadow:6px 6px 0 rgba(0,0,0,.4);padding:14px 16px 12px;display:none}
+#dialogue.open{display:block}
+#dlgHead{display:flex;gap:12px;align-items:center}
+#portrait{width:58px;height:58px;border:3px solid #2b2118;border-radius:14px;background:#b7d69a;flex:none}
+#dlgName{font-family:Fredoka,sans-serif;font-size:20px;font-weight:700}
+#dlgRole{font-size:13px;font-weight:800;color:#6b5844}
+#hearts{margin-left:auto;font-size:15px;letter-spacing:2px;white-space:nowrap}
+#dlgText{font-size:17px;font-weight:700;line-height:1.45;min-height:50px;margin:8px 2px 4px}
+#dlgText .cursor{display:inline-block;width:9px;height:17px;background:#c2410c;vertical-align:-2px;animation:blink .7s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip{background:#fff;border:2.5px solid #2b2118;border-radius:999px;padding:7px 13px;font-size:14px;box-shadow:2.5px 2.5px 0 #2b2118}
+.chip:active{transform:translate(2px,2px);box-shadow:0 0 0 #2b2118}
+.chip:disabled{opacity:.45}
+#chatRow{display:flex;gap:8px}
+#chatInput{flex:1;min-width:0;font:inherit;font-weight:700;padding:11px 15px;border:3px solid #2b2118;border-radius:999px;background:#fff}
+#sayBtn{background:#31572c;color:#fff7e0;border:3px solid #2b2118;border-radius:999px;padding:0 20px;font-size:15px;box-shadow:3px 3px 0 #2b2118}
+#closeDlg{position:absolute;top:-14px;right:-8px;width:36px;height:36px;border-radius:50%;border:3px solid #2b2118;background:#c2410c;color:#fff;font-size:16px;box-shadow:2px 2px 0 #2b2118}
+/* overlays */
+.overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(20,32,18,.55);padding:16px}
+.overlay.hidden{display:none}
+.panel{background:#fff7e0;border:4px solid #2b2118;border-radius:22px;box-shadow:8px 8px 0 rgba(0,0,0,.45);padding:26px 28px;max-width:560px;width:100%;text-align:center;max-height:92vh;overflow:auto}
+.panel h1{font-family:Fredoka,sans-serif;font-size:clamp(34px,7vw,52px);margin:0 0 2px;letter-spacing:.5px}
+.panel h2{font-family:Fredoka,sans-serif;font-size:32px;margin:0 0 6px}
+.panel p{font-weight:700;color:#54432f;line-height:1.5;margin:8px 0}
+.panel .goal{background:#ffe08a;border:3px solid #2b2118;border-radius:14px;padding:10px 14px;font-size:16px;color:#2b2118}
+.keys{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.key{background:#fff;border:2.5px solid #2b2118;border-bottom-width:5px;border-radius:9px;padding:5px 11px;font-size:13px;font-weight:800}
+.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#loadStatus{font-size:14px;min-height:20px}
+progress{width:100%;height:18px;accent-color:#c2410c}
+/* touch controls */
+#joy{position:absolute;z-index:6;left:18px;bottom:78px;width:118px;height:118px;border-radius:50%;background:rgba(255,247,224,.28);border:3px solid rgba(43,33,24,.55);display:none;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:#fff7e0;border:3px solid #2b2118;transform:translate(-50%,-50%)}
+#talkBtn{position:absolute;z-index:6;right:20px;bottom:92px;width:82px;height:82px;border-radius:50%;background:#c2410c;color:#fff7e0;border:3px solid #2b2118;font-family:Fredoka,sans-serif;font-size:16px;box-shadow:4px 4px 0 rgba(0,0,0,.4);display:none}
+@media(pointer:coarse){#joy{display:block}#talkBtn{display:block}#brainbar{bottom:auto;top:64px}}
+@media(max-width:640px){#objective{max-width:44vw;padding:7px 10px}#objective b{font-size:13px}#objective span{font-size:11px}.pill{font-size:12px;padding:5px 8px}.iconbtn{width:34px;height:34px;font-size:15px}#stats{gap:5px}#dlgText{font-size:15px}#joy{display:block;bottom:70px}#talkBtn{display:block;bottom:84px}#brainbar{bottom:auto;top:118px}}
 </style></head><body>
-<header><h1>🏡 Minico Village</h1><p class="sub">Tell one villager a secret. Watch the whole village react.</p>
-<p class="sub">One tiny brain — Minico M1.1 (350M) — shared by three villagers, running in your browser. No server, no API key.</p></header>
-<main>
-<section class="card">
-<canvas id="scene" width="640" height="420" aria-label="Isometric village with merchant stall, gate and healer hut"></canvas>
-<div class="villagers" id="villagers"></div>
-<div class="row"><span class="pill" id="gatePill">Gate: closed</span><span class="pill" id="coinPill">Coins: 12</span><span class="pill" id="rumourPill">Rumours: 0</span></div>
-<div class="chips">
-<button class="chip alt" data-say="I stole apples from the orchard last night. Please keep it secret.">🤫 Tell a secret</button>
-<button class="chip alt" data-say="Can I buy an apple? I have coins.">🍎 Buy an apple</button>
-<button class="chip alt" data-say="Please open the gate for me, I need to leave before dark.">🚪 Ask for the gate</button>
-<button class="chip alt" data-say="I feel sick and tired. Can you help me?">🌿 Ask for healing</button>
-<button class="chip alt" data-say="What have you heard about me?">👂 What have you heard?</button>
+<div id="wrap">
+<canvas id="game"></canvas>
+
+<div class="hud" id="objective"><b id="objTitle">Leave the village before night</b><span id="objSub">Walk to Mara at her stall. She knows everyone.</span></div>
+<div class="hud" id="stats">
+  <span class="pill" id="clock">☀️ 4:00</span>
+  <span class="pill" id="coins">🪙 12</span>
+  <span class="pill" id="inv" hidden>🍎 0</span>
+  <button class="iconbtn" id="soundBtn" title="Sound on/off">🔇</button>
+  <button class="iconbtn" id="restartBtn" title="Restart">↻</button>
 </div>
-</section>
-<section class="card">
-<div class="row"><strong id="brainTitle">Brain: not loaded</strong>
-<label class="switch">Thinking <input type="checkbox" id="think"> <span id="thinkLabel">off (quick)</span></label></div>
-<p id="status">Load Minico M1.1 q4 (about 294 MB, cached after first load). WebGPU if available, WASM otherwise. Or play the labelled demo brain to see the village mechanics instantly.</p>
-<progress id="prog" value="0" max="100" hidden></progress>
-<div class="row"><button id="loadBtn">Load Minico brain</button><button id="demoBtn" class="alt">Play demo brain</button><button id="resetBtn" class="alt">Reset village</button></div>
-<hr>
-<div id="log" aria-live="polite"></div>
-<form id="chat"><input id="text" placeholder="Talk to the selected villager…" autocomplete="off"><button id="send">Say it</button></form>
-<p id="stats" class="mood"></p>
-</section>
-</main>
-<footer>Built for the Minico Hackathon. Model: Mincofficial/Minico-M1.1-ONNX under LFM Open License v1.0. Your words never leave this tab once the model is loaded.</footer>
+<div class="hud" id="brainbar">
+  <span class="pill" id="brainPill">Brain: not loaded</span>
+  <button class="pill" id="thinkBtn" title="Minico thinking on/off">Thinking: off</button>
+</div>
+
+<div id="joy"><div id="joyKnob"></div></div>
+<button id="talkBtn">TALK</button>
+
+<div id="dialogue" role="dialog" aria-live="polite">
+  <button id="closeDlg" aria-label="Close dialogue">✕</button>
+  <div id="dlgHead"><canvas id="portrait" width="116" height="116"></canvas>
+    <div><div id="dlgName">Mara</div><div id="dlgRole">Merchant</div></div>
+    <div id="hearts"></div></div>
+  <div id="dlgText"></div>
+  <div id="chips"></div>
+  <form id="chatRow"><input id="chatInput" placeholder="Say anything to them…" autocomplete="off" maxlength="240"><button id="sayBtn" type="submit">Say it</button></form>
+</div>
+
+<div class="overlay" id="titleOverlay"><div class="panel">
+  <h1>Minico Village</h1>
+  <p>Three villagers. One tiny brain — <b>Minico M1.1</b> — running entirely in your browser. No server, no API key. Tell one of them a secret and watch the rumour travel.</p>
+  <p class="goal">🎯 Earn Gord the Guard's trust and get through the gate <b>before night falls</b>.</p>
+  <div class="keys"><span class="key">W A S D / ←↑↓→ move</span><span class="key">E talk</span><span class="key">Tap / click to walk</span><span class="key">Joystick on phone</span></div>
+  <div class="btnrow">
+    <button class="bigbtn" id="loadBtn">Load Minico brain · 294 MB</button>
+    <button class="bigbtn alt" id="demoBtn">Play demo brain first</button>
+  </div>
+  <p id="loadStatus">The real model downloads once from Hugging Face, then it is cached and works offline. The demo brain is scripted and clearly labelled, only to learn the village.</p>
+  <progress id="prog" value="0" max="100" hidden></progress>
+</div></div>
+
+<div class="overlay hidden" id="endOverlay"><div class="panel">
+  <h2 id="endTitle">You made it out!</h2><p id="endText"></p>
+  <div class="btnrow"><button class="bigbtn" id="againBtn">Play again</button></div>
+</div></div>
+</div>
 <script type="module">
 const $=s=>document.querySelector(s);
-const V={
- merchant:{name:"Mara the Merchant",emoji:"🧺",x:150,y:250,color:"#c2410c",facts:"You sell apples for 3 coins. You love gossip. You keep secrets badly.",mood:60,trust:50},
- guard:{name:"Gord the Guard",emoji:"🛡️",x:330,y:190,color:"#31572c",facts:"You guard the village gate. You open it only for people you trust (trust 65+) or with a good reason. You hate thieves.",mood:50,trust:45},
- healer:{name:"Hana the Healer",emoji:"🌿",x:500,y:260,color:"#6d597a",facts:"You heal tired travellers with herb tea for 2 coins. You are kind and you listen.",mood:70,trust:55}};
-let S=JSON.parse(localStorage.getItem("minicoVillage")||"null")||{sel:"merchant",coins:12,gate:false,rumours:[],v:JSON.parse(JSON.stringify(V)),demo:false};
-let pipe=null,tokenizer=null,model=null,busy=false;
-function save(){localStorage.setItem("minicoVillage",JSON.stringify(S))}
-function log(t,cls="npc"){const d=document.createElement("div");d.className="msg "+cls;d.textContent=t;$("#log").append(d);$("#log").scrollTop=1e9}
-function render(){
- $("#villagers").innerHTML=Object.entries(S.v).map(([k,v])=>`<div class="v ${S.sel===k?'sel':''}" data-k="${k}" role="button" tabindex="0"><div style="font-size:28px">${v.emoji}</div><b>${v.name}</b><div class="mood">mood ${v.mood} · trust ${v.trust}</div><div class="bar"><i style="width:${v.trust}%"></i></div></div>`).join("");
- document.querySelectorAll(".v").forEach(e=>e.onclick=()=>{S.sel=e.dataset.k;save();render();log(`You walk to ${S.v[S.sel].name}.`,"sys")});
- $("#gatePill").textContent="Gate: "+(S.gate?"open 🎉":"closed");$("#coinPill").textContent="Coins: "+S.coins;$("#rumourPill").textContent="Rumours: "+S.rumours.length;
- draw();
-}
-function draw(){const c=$("#scene"),x=c.getContext("2d");x.clearRect(0,0,640,420);
- // iso ground tiles
- for(let i=0;i<8;i++)for(let j=0;j<6;j++){x.fillStyle=(i+j)%2?"#a9cc8b":"#b7d69a";x.beginPath();const cx=70+i*72,cy=70+j*52;x.moveTo(cx,cy-24);x.lineTo(cx+36,cy);x.lineTo(cx,cy+24);x.lineTo(cx-36,cy);x.fill()}
- const house=(hx,hy,col,label)=>{x.fillStyle="#fffaf0";x.fillRect(hx-42,hy-38,84,58);x.fillStyle=col;x.beginPath();x.moveTo(hx-52,hy-38);x.lineTo(hx,hy-78);x.lineTo(hx+52,hy-38);x.fill();x.fillStyle="#2b2118";x.font="15px Georgia";x.textAlign="center";x.fillText(label,hx,hy+38)};
- house(150,230,"#c2410c","Mara's stall");house(500,240,"#6d597a","Hana's hut");
- // gate
- x.fillStyle="#8a5a33";x.fillRect(292,120,16,110);x.fillRect(356,120,16,110);
- x.save();x.translate(308,175);x.rotate(S.gate?-0.9:0);x.fillStyle="#a9713f";x.fillRect(0,-48,48,96);x.restore();
- x.fillStyle="#2b2118";x.font="15px Georgia";x.textAlign="center";x.fillText(S.gate?"gate open":"gate closed",332,255);
- Object.entries(S.v).forEach(([k,v])=>{x.font="34px serif";x.fillText(v.emoji,v.x,v.y+58);if(S.sel===k){x.strokeStyle="#c2410c";x.lineWidth=3;x.beginPath();x.arc(v.x,v.y+44,28,0,7);x.stroke()}});
- if(S.rumours.length){x.font="22px serif";x.fillText("💬",250,150);x.fillText("💬",420,170)}
-}
-$("#think").onchange=e=>$("#thinkLabel").textContent=e.target.checked?"on (deep)":"off (quick)";
-$("#resetBtn").onclick=()=>{localStorage.removeItem("minicoVillage");location.reload()};
-document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{$("#text").value=b.dataset.say;$("#chat").requestSubmit()});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const WORLD={w:1600,h:1000};
+const NPC_DEF={
+ mara:{name:"Mara",role:"Merchant · loves gossip",x:330,y:430,skin:"#8d5524",hair:"#2b2118",top:"#c2410c",bottom:"#7c2d12",hat:"scarf",facts:"You sell apples for 3 coins at your stall. You love gossip and keep secrets badly. You know Gord the guard loves apples.",trust:50,mood:65,greet:"Traveller! Fresh apples, village news, both cheap. What brings you?"},
+ gord:{name:"Gord",role:"Guard · keeps the gate",x:800,y:300,skin:"#f1c27d",hair:"#4a3721",top:"#31572c",bottom:"#3f3d2b",hat:"helmet",facts:"You guard the north gate. You open it only for people you trust. You hate thieves. You secretly love apples. Night is coming.",trust:45,mood:50,greet:"Halt. Gate stays shut unless I trust you. State your business."},
+ hana:{name:"Hana",role:"Healer · herb tea",x:1260,y:450,skin:"#e0ac69",hair:"#1c1c1c",top:"#6d597a",bottom:"#46324f",hat:"bun",facts:"You heal tired travellers with herb tea for 2 coins. Tea gives them more time before night. You are kind and you listen.",trust:55,mood:72,greet:"You look tired, traveller. Sit a moment. Tea? Talk? Both help."}};
+let S;
+function freshState(){return{started:false,demo:false,brain:"none",think:false,sound:false,
+ player:{x:800,y:800,dir:"up",moving:false,walk:0,target:null},
+ cam:{x:800,y:650},coins:12,apples:0,gate:0,gateOpen:false,timeLeft:240,elapsed:0,
+ npc:Object.fromEntries(Object.entries(NPC_DEF).map(([k,v])=>[k,{...v,bob:Math.random()*6,bubble:"",bubbleT:0}])),
+ rumours:[],talking:null,over:false,won:false,shake:0,objective:0}}
+S=freshState();
+let model=null,tokenizer=null,TextStreamer=null,busy=false;
+const particles=[],rumourFx=[],floaters=[];
+const trees=[[140,220],[240,640],[520,240],[560,760],[1040,250],[1420,240],[1460,640],[1080,820],[420,860],[180,860],[620,560],[980,560],[1340,820],[90,470],[1510,470]].map(([x,y],i)=>({x,y,s:.85+((i*37)%40)/100}));
+const flowers=Array.from({length:130},(_,i)=>({x:(i*173)%1560+20,y:190+(i*271)%780,c:["#e76f51","#f4d35e","#ee964b","#faf0ca"][i%4]}));
+const solids=[{x:225,y:300,w:210,h:95},{x:1155,y:325,w:210,h:95},{x:1120,y:650,w:300,h:170,pond:true}];
 
+const cv=$("#game"),ctx=cv.getContext("2d");
+let VW=0,VH=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR}
+addEventListener("resize",resize);resize();
+const ZOOM=()=>clamp(Math.min(VW/980,VH/640),.62,1.25);
+function w2s(x,y){const z=ZOOM();return[(x-S.cam.x)*z+VW/2,(y-S.cam.y)*z+VH/2]}
+function s2w(x,y){const z=ZOOM();return[(x-VW/2)/z+S.cam.x,(y-VH/2)/z+S.cam.y]}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function shadow(x,y,w){ctx.fillStyle="rgba(30,45,25,.28)";ctx.beginPath();ctx.ellipse(x,y,w,w*.32,0,0,7);ctx.fill()}
+
+function drawGround(){
+ const z=ZOOM(),[x0,y0]=s2w(0,0),[x1,y1]=s2w(VW,VH);
+ ctx.fillStyle="#79a85b";ctx.fillRect(0,0,VW,VH);
+ const T=64;
+ for(let tx=Math.floor(x0/T);tx*T<x1;tx++)for(let ty=Math.floor(y0/T);ty*T<y1;ty++){
+  const[sx,sy]=w2s(tx*T,ty*T);
+  ctx.fillStyle=((tx+ty)%2+2)%2?"#82b364":"#77a85a";ctx.fillRect(sx,sy,T*z+1,T*z+1);
+  if(((tx*31+ty*17)%13+13)%13===0){ctx.strokeStyle="rgba(60,95,45,.5)";ctx.lineWidth=2*z;
+   for(let i=0;i<3;i++){const gx=sx+(14+i*16)*z,gy=sy+44*z;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+3*z,gy-11*z);ctx.stroke()}}
+ }
+ // dirt paths
+ ctx.fillStyle="#d9b77c";
+ const path=(x,y,w,h)=>{const[sx,sy]=w2s(x,y);ctx.fillRect(sx,sy,w*z,h*z)};
+ path(758,150,84,850);path(300,468,1000,72);path(300,468,72,0);
+ ctx.fillStyle="rgba(160,120,70,.35)";
+ for(let i=0;i<46;i++){const[sx,sy]=w2s(766+(i*53)%68,180+i*18);ctx.beginPath();ctx.ellipse(sx,sy,7*z,4*z,0,0,7);ctx.fill()}
+ for(let i=0;i<40;i++){const[sx,sy]=w2s(320+i*25,478+(i*41)%52);ctx.beginPath();ctx.ellipse(sx,sy,7*z,4*z,0,0,7);ctx.fill()}
+ // plaza
+ const[px,py]=w2s(800,505);ctx.fillStyle="#e3c48d";ctx.beginPath();ctx.ellipse(px,py,120*z,58*z,0,0,7);ctx.fill();
+ ctx.strokeStyle="#b98d55";ctx.lineWidth=3*z;ctx.stroke();
+ // pond
+ const[qx,qy]=w2s(1270,735);ctx.fillStyle="#5b8e7d";ctx.beginPath();ctx.ellipse(qx,qy,155*z,88*z,0,0,7);ctx.fill();
+ ctx.fillStyle="#7fb3a3";ctx.beginPath();ctx.ellipse(qx-30*z,qy-18*z,95*z,46*z,0,0,7);ctx.fill();
+ ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2.5*z;
+ for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(qx+(-60+i*55)*z,qy+(i*16-8)*z,20*z,.2,2.4);ctx.stroke()}
+ // flowers
+ for(const f of flowers){const[sx,sy]=w2s(f.x,f.y);if(sx<-20||sy<-20||sx>VW+20||sy>VH+20)continue;
+  ctx.fillStyle=f.c;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(sx+Math.cos(i*1.57)*4*z,sy+Math.sin(i*1.57)*4*z,3.4*z,0,7);ctx.fill()}
+  ctx.fillStyle="#fff7e0";ctx.beginPath();ctx.arc(sx,sy,2.4*z,0,7);ctx.fill()}
+}
+function drawHouse(x,y,roof,label,sign){
+ const z=ZOOM(),[sx,sy]=w2s(x,y);shadow(sx,sy+8*z,120*z);
+ ctx.fillStyle="#f6ead2";rr(sx-105*z,sy-95*z,210*z,105*z,8*z);ctx.fill();
+ ctx.strokeStyle="#2b2118";ctx.lineWidth=3.5*z;ctx.stroke();
+ ctx.fillStyle="rgba(180,140,90,.35)";for(let i=0;i<4;i++)ctx.fillRect(sx-105*z,sy-(70-i*24)*z,210*z,4*z);
+ // roof
+ ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(sx-125*z,sy-88*z);ctx.lineTo(sx,sy-168*z);ctx.lineTo(sx+125*z,sy-88*z);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#2b2118";ctx.lineWidth=3.5*z;ctx.stroke();
+ ctx.strokeStyle="rgba(0,0,0,.22)";ctx.lineWidth=3*z;
+ for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(sx+i*30*z,sy-92*z);ctx.lineTo(sx+i*13*z,sy-152*z);ctx.stroke()}
+ // door + windows
+ ctx.fillStyle="#7c4a21";rr(sx-24*z,sy-58*z,48*z,68*z,20*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=3*z;ctx.stroke();
+ ctx.fillStyle="#f4d35e";ctx.beginPath();ctx.arc(sx+13*z,sy-24*z,4.5*z,0,7);ctx.fill();
+ for(const dx of[-72,72]){ctx.fillStyle="#ffe9a8";rr(sx+(dx-19)*z,sy-72*z,38*z,38*z,6*z);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sx+dx*z,sy-72*z);ctx.lineTo(sx+dx*z,sy-34*z);ctx.moveTo(sx+(dx-19)*z,sy-53*z);ctx.lineTo(sx+(dx+19)*z,sy-53*z);ctx.stroke()}
+ // sign
+ ctx.fillStyle="#8a5a33";rr(sx-58*z,sy+16*z,116*z,30*z,7*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=3*z;ctx.stroke();
+ ctx.fillStyle="#fff7e0";ctx.font=`700 ${17*z}px Fredoka, Nunito, sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(sign+" "+label,sx,sy+32*z);
+}
+function drawStall(){
+ const z=ZOOM(),[sx,sy]=w2s(330,395);shadow(sx,sy+10*z,125*z);
+ ctx.fillStyle="#f6ead2";rr(sx-105*z,sy-80*z,210*z,90*z,8*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=3.5*z;ctx.stroke();
+ // striped awning
+ for(let i=0;i<7;i++){ctx.fillStyle=i%2?"#fff7e0":"#c2410c";ctx.beginPath();
+  ctx.moveTo(sx+(-126+i*36)*z,sy-78*z);ctx.lineTo(sx+(-108+i*36)*z,sy-138*z);ctx.lineTo(sx+(-72+i*36)*z,sy-138*z);ctx.lineTo(sx+(-90+i*36)*z,sy-78*z);ctx.closePath();ctx.fill()}
+ ctx.strokeStyle="#2b2118";ctx.lineWidth=3.5*z;ctx.beginPath();ctx.moveTo(sx-126*z,sy-78*z);ctx.lineTo(sx-108*z,sy-138*z);ctx.lineTo(sx+108*z,sy-138*z);ctx.lineTo(sx+126*z,sy-78*z);ctx.stroke();
+ // counter + apples
+ ctx.fillStyle="#8a5a33";rr(sx-95*z,sy-28*z,190*z,38*z,6*z);ctx.fill();ctx.stroke();
+ for(let i=0;i<8;i++){const ax=sx+(-78+i*22)*z,ay=sy-38*z;ctx.fillStyle="#d62828";ctx.beginPath();ctx.arc(ax,ay,10*z,0,7);ctx.fill();
+  ctx.strokeStyle="#2b2118";ctx.lineWidth=2*z;ctx.stroke();ctx.strokeStyle="#31572c";ctx.beginPath();ctx.moveTo(ax,ay-9*z);ctx.lineTo(ax+5*z,ay-16*z);ctx.stroke()}
+ ctx.fillStyle="#8a5a33";rr(sx-58*z,sy+16*z,116*z,30*z,7*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=3*z;ctx.stroke();
+ ctx.fillStyle="#fff7e0";ctx.font=`700 ${17*z}px Fredoka, Nunito, sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("🍎 Mara's stall",sx,sy+32*z);
+}
+function drawGateAndFence(){
+ const z=ZOOM();
+ // fence across north with gate gap 720-880
+ for(let x=30;x<1570;x+=52){if(x>690&&x<890)continue;const[sx,sy]=w2s(x,168);
+  ctx.fillStyle="#8a5a33";rr(sx-7*z,sy-58*z,14*z,66*z,5*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=2.5*z;ctx.stroke()}
+ ctx.strokeStyle="#6f4525";ctx.lineWidth=9*z;
+ for(const yy of[128,152]){let[a,b]=w2s(20,yy),[c]=w2s(712,yy);ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,b);ctx.stroke();
+  [a,b]=w2s(888,yy);[c]=w2s(1580,yy);ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,b);ctx.stroke()}
+ // posts + arch sign
+ for(const gx of[716,884]){const[sx,sy]=w2s(gx,178);shadow(sx,sy,26*z);ctx.fillStyle="#6f4525";rr(sx-15*z,sy-128*z,30*z,136*z,7*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=3.5*z;ctx.stroke();
+  ctx.fillStyle="#f4d35e";ctx.beginPath();ctx.arc(sx,sy-138*z,13*z,0,7);ctx.fill();ctx.stroke()}
+ const[ax,ay]=w2s(800,62);ctx.fillStyle="#8a5a33";rr(ax-118*z,ay-24*z,236*z,46*z,10*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=3.5*z;ctx.stroke();
+ ctx.fillStyle="#fff7e0";ctx.font=`700 ${24*z}px Fredoka, Nunito, sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("MINICO VILLAGE",ax,ay);
+ // swinging doors
+ const open=S.gate;
+ for(const side of[-1,1]){const[hx,hy]=w2s(side<0?730:870,178);ctx.save();ctx.translate(hx,hy);
+  ctx.scale(side<0?1:-1,1);ctx.transform(1,0,-open*.55,1-open*.25,0,0);
+  ctx.fillStyle="#a9713f";rr(0,-104*z,70*z*(1-open*.82),112*z,5*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=3.5*z;ctx.stroke();
+  ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=3*z;
+  for(const yy of[-78,-46,-14]){ctx.beginPath();ctx.moveTo(4*z,yy*z);ctx.lineTo(66*z*(1-open*.82),yy*z);ctx.stroke()}
+  ctx.restore()}
+ if(!open){const[lx,ly]=w2s(800,128);ctx.fillStyle="#f4d35e";rr(lx-15*z,ly-13*z,30*z,27*z,6*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=3*z;ctx.stroke();
+  ctx.beginPath();ctx.arc(lx,ly-13*z,10*z,Math.PI,0);ctx.stroke();ctx.fillStyle="#2b2118";ctx.beginPath();ctx.arc(lx,ly,4.5*z,0,7);ctx.fill()}
+}
+function drawTree(t){
+ const z=ZOOM(),[sx,sy]=w2s(t.x,t.y),s=t.s;shadow(sx,sy+4*z,44*z*s);
+ ctx.fillStyle="#6f4525";rr(sx-8*z*s,sy-52*z*s,16*z*s,56*z*s,6*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=2.5*z;ctx.stroke();
+ const blobs=[[0,-105,52],[-38,-78,38],[38,-78,38],[0,-70,44]];
+ for(const[dx,dy,r]of blobs){ctx.fillStyle="#3e7c3a";ctx.beginPath();ctx.arc(sx+dx*z*s,sy+dy*z*s,r*z*s,0,7);ctx.fill();ctx.strokeStyle="#24401f";ctx.lineWidth=3*z;ctx.stroke()}
+ ctx.fillStyle="#57a047";for(const[dx,dy,r]of[[-16,-118,24],[20,-92,20]]){ctx.beginPath();ctx.arc(sx+dx*z*s,sy+dy*z*s,r*z*s,0,7);ctx.fill()}
+ ctx.fillStyle="#d62828";for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(sx+(-30+i*20)*z*s,sy+(-92+(i%2)*24)*z*s,4.5*z,0,7);ctx.fill()}
+}
+function drawWell(){
+ const z=ZOOM(),[sx,sy]=w2s(800,505);shadow(sx,sy+8*z,58*z);
+ ctx.fillStyle="#9a958c";rr(sx-46*z,sy-34*z,92*z,44*z,10*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=3.5*z;ctx.stroke();
+ ctx.fillStyle="#33555e";ctx.beginPath();ctx.ellipse(sx,sy-32*z,40*z,13*z,0,0,7);ctx.fill();ctx.stroke();
+ for(const dx of[-48,48]){ctx.fillStyle="#6f4525";rr(sx+(dx-6)*z,sy-104*z,12*z,76*z,5*z);ctx.fill();ctx.stroke()}
+ ctx.fillStyle="#c2410c";ctx.beginPath();ctx.moveTo(sx-62*z,sy-100*z);ctx.lineTo(sx,sy-140*z);ctx.lineTo(sx+62*z,sy-100*z);ctx.closePath();ctx.fill();ctx.stroke();
+}
+function drawChar(c,x,y,opts={}){
+ const z=ZOOM()*(opts.scale||1),[sx,sy]=opts.screen?[x,y]:w2s(x,y);
+ const walk=opts.walk||0,moving=opts.moving,dir=opts.dir||"down";
+ const bob=moving?Math.abs(Math.sin(walk))*5*z:Math.sin((opts.bob||0))*2*z;
+ const leg=moving?Math.sin(walk)*13*z:0,arm=moving?Math.sin(walk)*11*z:Math.sin((opts.bob||0))*2*z;
+ shadow(sx,sy+4*z,26*z);
+ ctx.lineCap="round";
+ // legs
+ ctx.strokeStyle=c.bottom;ctx.lineWidth=11*z;
+ ctx.beginPath();ctx.moveTo(sx-8*z,sy-30*z-bob);ctx.lineTo(sx-8*z+leg,sy-2*z);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(sx+8*z,sy-30*z-bob);ctx.lineTo(sx+8*z-leg,sy-2*z);ctx.stroke();
+ // shoes
+ ctx.fillStyle="#2b2118";
+ ctx.beginPath();ctx.ellipse(sx-8*z+leg,sy-1*z,8*z,4.5*z,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(sx+8*z-leg,sy-1*z,8*z,4.5*z,0,0,7);ctx.fill();
+ // arms behind body for side view
+ ctx.strokeStyle=c.top;ctx.lineWidth=10*z;
+ ctx.beginPath();ctx.moveTo(sx-17*z,sy-62*z-bob);ctx.lineTo(sx-24*z-arm*.6,sy-34*z-bob);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(sx+17*z,sy-62*z-bob);ctx.lineTo(sx+24*z+arm*.6,sy-34*z-bob);ctx.stroke();
+ ctx.fillStyle=c.skin;
+ ctx.beginPath();ctx.arc(sx-24*z-arm*.6,sy-32*z-bob,6*z,0,7);ctx.fill();
+ ctx.beginPath();ctx.arc(sx+24*z+arm*.6,sy-32*z-bob,6*z,0,7);ctx.fill();
+ // body
+ ctx.fillStyle=c.top;rr(sx-19*z,sy-72*z-bob,38*z,46*z,13*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=3*z;ctx.stroke();
+ ctx.fillStyle="rgba(255,255,255,.85)";rr(sx-19*z,sy-40*z-bob,38*z,8*z,4*z);ctx.fill();
+ // head
+ const hy=sy-92*z-bob;
+ ctx.fillStyle=c.skin;ctx.beginPath();ctx.arc(sx,hy,19*z,0,7);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=3*z;ctx.stroke();
+ if(dir!=="up"){
+  ctx.fillStyle="#2b2118";
+  const ex=dir==="left"?-4*z:dir==="right"?4*z:0;
+  ctx.beginPath();ctx.arc(sx-7*z+ex,hy-1*z,2.6*z,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(sx+7*z+ex,hy-1*z,2.6*z,0,7);ctx.fill();
+  ctx.strokeStyle="#2b2118";ctx.lineWidth=2.4*z;ctx.beginPath();ctx.arc(sx+ex,hy+5*z,6*z,.25,Math.PI-.25);ctx.stroke();
+  ctx.fillStyle="rgba(231,111,81,.55)";
+  ctx.beginPath();ctx.arc(sx-12*z+ex,hy+6*z,4.5*z,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(sx+12*z+ex,hy+6*z,4.5*z,0,7);ctx.fill();
+ }
+ // hair / hats
+ ctx.fillStyle=c.hair;
+ if(c.hat==="scarf"){ctx.fillStyle="#f4d35e";ctx.beginPath();ctx.arc(sx,hy-5*z,20*z,Math.PI,0);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=2.5*z;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sx+16*z,hy-8*z);ctx.lineTo(sx+27*z,hy+16*z+Math.sin(opts.bob||0)*3*z);ctx.lineTo(sx+12*z,hy+12*z);ctx.closePath();ctx.fill();ctx.stroke()}
+ else if(c.hat==="helmet"){ctx.fillStyle="#b8b2a7";ctx.beginPath();ctx.arc(sx,hy-4*z,21*z,Math.PI,0);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=2.5*z;ctx.stroke();
+  rr(sx-23*z,hy-8*z,46*z,8*z,4*z);ctx.fill();ctx.stroke();ctx.fillStyle="#c2410c";rr(sx-4*z,hy-34*z,8*z,16*z,4*z);ctx.fill();ctx.stroke()}
+ else if(c.hat==="bun"){ctx.beginPath();ctx.arc(sx,hy-8*z,20*z,Math.PI*.95,Math.PI*2.05);ctx.fill();
+  ctx.beginPath();ctx.arc(sx,hy-24*z,9*z,0,7);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=2.5*z;ctx.stroke();
+  ctx.fillStyle="#e76f51";ctx.beginPath();ctx.arc(sx+13*z,hy-16*z,5*z,0,7);ctx.fill()}
+ else{ctx.beginPath();ctx.arc(sx,hy-6*z,19.5*z,Math.PI,0);ctx.fill();
+  ctx.beginPath();ctx.arc(sx-11*z,hy-17*z,8*z,0,7);ctx.arc(sx+3*z,hy-21*z,9*z,0,7);ctx.arc(sx+14*z,hy-15*z,7*z,0,7);ctx.fill()}
+ if(opts.backpack){ctx.fillStyle="#e76f51";rr(sx-15*z,sy-68*z-bob,30*z,34*z,9*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=3*z;ctx.stroke();
+  ctx.fillStyle="#f4d35e";rr(sx-9*z,sy-56*z-bob,18*z,14*z,5*z);ctx.fill();ctx.stroke()}
+}
+const PLAYER_LOOK={skin:"#8d5524",hair:"#14100c",top:"#277da1",bottom:"#3a506b",hat:"hair"};
+function drawNPC(key,n,t){
+ const z=ZOOM(),[sx,sy]=w2s(n.x,n.y);
+ const near=nearNPC()===key&&!S.talking;
+ if(near){ctx.strokeStyle="#f4d35e";ctx.lineWidth=4*z;ctx.setLineDash([8*z,7*z]);ctx.lineDashOffset=-t*30;
+  ctx.beginPath();ctx.ellipse(sx,sy+3*z,38*z,15*z,0,0,7);ctx.stroke();ctx.setLineDash([])}
+ drawChar(n,n.x,n.y,{bob:t*2+n.bob,dir:S.player.x<n.x?"left":"right"});
+ // nameplate
+ ctx.font=`700 ${15*z}px Fredoka, Nunito, sans-serif`;const w=ctx.measureText(n.name).width+22*z;
+ ctx.fillStyle="rgba(255,247,224,.94)";rr(sx-w/2,sy-152*z,w,27*z,13*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=2.5*z;ctx.stroke();
+ ctx.fillStyle="#2b2118";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n.name,sx,sy-138*z);
+ // trust hearts
+ const hearts=Math.round(n.trust/20);
+ ctx.font=`${13*z}px sans-serif`;ctx.fillText("❤️".repeat(hearts)+"🤍".repeat(5-hearts),sx,sy-118*z);
+ if(near){const bounce=Math.sin(t*5)*5*z;
+  ctx.fillStyle="#2b2118";rr(sx-74*z,sy-196*z+bounce,148*z,34*z,17*z);ctx.fill();
+  ctx.beginPath();ctx.moveTo(sx-8*z,sy-163*z+bounce);ctx.lineTo(sx+8*z,sy-163*z+bounce);ctx.lineTo(sx,sy-150*z+bounce);ctx.fill();
+  ctx.fillStyle="#fff7e0";ctx.font=`700 ${15*z}px Fredoka, Nunito, sans-serif`;ctx.fillText("E · Talk to "+n.name,sx,sy-179*z+bounce)}
+ if(n.bubble&&n.bubbleT>0){ctx.font=`800 ${14*z}px Nunito, sans-serif`;const bw=Math.min(230*z,ctx.measureText(n.bubble).width+28*z);
+  const bx=clamp(sx,bw/2+8,VW-bw/2-8);ctx.fillStyle="#fff";rr(bx-bw/2,sy-215*z,bw,36*z,14*z);ctx.fill();ctx.strokeStyle="#2b2118";ctx.lineWidth=2.5*z;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sx-7*z,sy-180*z);ctx.lineTo(sx+7*z,sy-180*z);ctx.lineTo(sx,sy-166*z);ctx.fillStyle="#fff";ctx.fill();ctx.stroke();
+  ctx.fillStyle="#2b2118";ctx.fillText(n.bubble,bx,sy-197*z)}
+}
+
+function nearNPC(){let best=null,bd=105;for(const[k,n]of Object.entries(S.npc)){const d=Math.hypot(S.player.x-n.x,S.player.y-n.y);if(d<bd){bd=d;best=k}}return best}
+function collide(x,y){
+ if(x<45||x>WORLD.w-45||y>WORLD.h-35)return true;
+ if(y<185&&!(S.gateOpen&&x>735&&x<865))return true;
+ for(const s of solids){if(s.pond){const dx=(x-1270)/150,dy=(y-735)/82;if(dx*dx+dy*dy<1)return true}
+  else if(x>s.x&&x<s.x+s.w&&y>s.y&&y<s.y+s.h)return true}
+ for(const t of trees)if(Math.hypot(x-t.x,y-t.y)<30*t.s)return true;
+ for(const n of Object.values(S.npc))if(Math.hypot(x-n.x,y-n.y)<34)return true;
+ return false;
+}
+const keys={};let joyVec={x:0,y:0};
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;
+ if((e.key.toLowerCase()==="e"||e.key===" ")&&S.started&&!S.talking&&document.activeElement!==$("#chatInput")){const k=nearNPC();if(k)openDialogue(k)}
+ if(e.key==="Escape"&&S.talking)closeDialogue();
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase())&&document.activeElement!==$("#chatInput"))e.preventDefault()});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+cv.addEventListener("pointerdown",e=>{if(!S.started||S.talking||S.over)return;
+ const[wx,wy]=s2w(e.clientX,e.clientY);
+ for(const[k,n]of Object.entries(S.npc))if(Math.hypot(wx-n.x,wy-n.y+50)<70){S.player.target={x:n.x+(S.player.x<n.x?-62:62),y:n.y+8,talk:k};return}
+ S.player.target={x:clamp(wx,50,WORLD.w-50),y:clamp(wy,120,WORLD.h-40)}});
+// joystick
+const joy=$("#joy"),knob=$("#joyKnob");let joyId=null;
+joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
+joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
+const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};knob.style.transform="translate(-50%,-50%)"}};
+joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=(e.clientX-cx)/42,dy=(e.clientY-cy)/42;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+ joyVec={x:dx,y:dy};knob.style.transform=`translate(calc(-50% + ${dx*34}px),calc(-50% + ${dy*34}px))`;S.player.target=null}
+$("#talkBtn").onclick=()=>{const k=nearNPC();if(k&&!S.talking)openDialogue(k)};
+
+function burst(x,y,emoji,n=8){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*130,vy:-60-Math.random()*110,life:1.1,emoji,size:15+Math.random()*13})}
+function floater(x,y,text,color="#2b2118"){floaters.push({x,y,text,color,life:1.6})}
+let audioCtx=null;
+function blip(f=660,d=.09){if(!S.sound)return;try{audioCtx=audioCtx||new(window.AudioContext||webkitAudioContext)();
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;o.type="triangle";
+ g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);
+ o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
+
+function updateHUD(){
+ const m=Math.floor(Math.max(0,S.timeLeft)/60),s=Math.floor(Math.max(0,S.timeLeft)%60);
+ const icon=S.timeLeft>150?"☀️":S.timeLeft>75?"🌤️":S.timeLeft>30?"🌇":"🌙";
+ $("#clock").textContent=`${icon} ${m}:${String(s).padStart(2,"0")}`;
+ $("#clock").classList.toggle("warn",S.timeLeft<=30);
+ $("#coins").textContent="🪙 "+S.coins;
+ $("#inv").hidden=S.apples===0;$("#inv").textContent="🍎 "+S.apples;
+ $("#brainPill").textContent=S.brain==="minico"?"🧠 Minico M1.1 · local":S.brain==="demo"?"Brain: DEMO scripted":"Brain: not loaded";
+ $("#thinkBtn").textContent="Thinking: "+(S.think?"on":"off");
+ const obj=S.gateOpen?["The gate is open!","Walk north through the gate before night."]
+  :S.npc.gord.trust>=65?["Gord trusts you","Ask Gord to open the gate."]
+  :S.apples>0?["Gord loves apples","Take the apple to Gord at the gate."]
+  :S.objective===0?["Leave the village before night","Walk to Mara at her stall. She knows everyone."]
+  :["Earn Gord's trust ("+S.npc.gord.trust+"/65)","Buy an apple from Mara, be kind, or find another way."];
+ $("#objTitle").textContent=obj[0];$("#objSub").textContent=obj[1];
+}
+function step(dt,t){
+ if(S.started&&!S.over){
+  if(!S.talking)S.timeLeft-=dt;
+  S.elapsed+=dt;
+  if(S.timeLeft<=0){S.timeLeft=0;endGame(false)}
+  // movement
+  let dx=joyVec.x,dy=joyVec.y;
+  if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;
+  if(keys.w||keys.arrowup)dy-=1;if(keys.s||keys.arrowdown)dy+=1;
+  if(dx||dy)S.player.target=null;
+  if(!dx&&!dy&&S.player.target){const tg=S.player.target,ddx=tg.x-S.player.x,ddy=tg.y-S.player.y,d=Math.hypot(ddx,ddy);
+   if(d<9){const talk=tg.talk;S.player.target=null;if(talk&&nearNPC()===talk)openDialogue(talk)}
+   else{dx=ddx/d;dy=ddy/d}}
+  const moving=(dx||dy)&&!S.talking;
+  S.player.moving=!!moving;
+  if(moving){const m=Math.hypot(dx,dy),sp=255*dt,nx=S.player.x+dx/m*sp,ny=S.player.y+dy/m*sp;
+   if(!collide(nx,S.player.y))S.player.x=nx;
+   if(!collide(S.player.x,ny))S.player.y=ny;
+   S.player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?"left":"right"):(dy<0?"up":"down");
+   S.player.walk+=dt*11;
+   if(Math.random()<dt*7)particles.push({x:S.player.x+(Math.random()-.5)*18,y:S.player.y+2,vx:(Math.random()-.5)*24,vy:-14,life:.55,emoji:"",size:5,dust:true});
+  }
+  if(S.gateOpen&&S.player.y<125&&S.player.x>735&&S.player.x<865)endGame(true);
+ }
+ S.gate=lerp(S.gate,S.gateOpen?1:0,Math.min(1,dt*2.2));
+ S.shake=Math.max(0,S.shake-dt*2.4);
+ for(const n of Object.values(S.npc))n.bubbleT=Math.max(0,n.bubbleT-dt);
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.dust?0:150*dt;if(p.life<=0)particles.splice(i,1)}
+ for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.life-=dt;f.y-=34*dt;if(f.life<=0)floaters.splice(i,1)}
+ for(let i=rumourFx.length-1;i>=0;i--){rumourFx[i].t+=dt*.55;if(rumourFx[i].t>=1)rumourFx.splice(i,1)}
+ if(Math.random()<dt*.8)particles.push({x:S.cam.x+(Math.random()-.5)*900,y:S.cam.y-320,vx:22+Math.random()*30,vy:26,life:4,emoji:"🍃",size:14});
+ // camera
+ const z=ZOOM(),halfW=VW/2/z,halfH=VH/2/z;
+ const tx=clamp(S.player.x,Math.min(halfW,WORLD.w/2),Math.max(WORLD.w-halfW,WORLD.w/2));
+ const ty=clamp(S.player.y-40,Math.min(halfH,WORLD.h/2),Math.max(WORLD.h-halfH,WORLD.h/2));
+ S.cam.x=lerp(S.cam.x,tx,Math.min(1,dt*5));S.cam.y=lerp(S.cam.y,ty,Math.min(1,dt*5));
+ updateHUD();
+}
+function render(t){
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ if(S.shake>0)ctx.translate((Math.random()-.5)*S.shake*14,(Math.random()-.5)*S.shake*10);
+ drawGround();drawGateAndFence();
+ const drawables=[
+  {y:395,f:drawStall},{y:395,f:()=>drawHouse(1260,395,"#6d597a","Hana's hut","🌿")},{y:515,f:drawWell},
+  ...trees.map(tr=>({y:tr.y,f:()=>drawTree(tr)})),
+  ...Object.entries(S.npc).map(([k,n])=>({y:n.y,f:()=>drawNPC(k,n,t)})),
+  {y:S.player.y,f:()=>{const z=ZOOM();
+    if(S.player.target){const[sx,sy]=w2s(S.player.target.x,S.player.target.y);
+     ctx.strokeStyle="#fff7e0";ctx.lineWidth=3*z;ctx.beginPath();ctx.ellipse(sx,sy,16*z+Math.sin(t*6)*3*z,7*z,0,0,7);ctx.stroke()}
+    drawChar(PLAYER_LOOK,S.player.x,S.player.y,{moving:S.player.moving,walk:S.player.walk,dir:S.player.dir,bob:t*2,backpack:S.player.dir==="up"});
+    // objective marker
+    if(S.started&&!S.over&&!S.talking){const target=S.gateOpen?{x:800,y:150}:S.apples>0||S.objective>0?S.npc.gord:S.npc.mara;
+     const[sx,sy]=w2s(target.x,target.y-190+Math.sin(t*4)*8),zz=ZOOM();
+     ctx.fillStyle="#f4d35e";ctx.beginPath();ctx.moveTo(sx,sy+20*zz);ctx.lineTo(sx-15*zz,sy-8*zz);ctx.lineTo(sx+15*zz,sy-8*zz);ctx.closePath();ctx.fill();
+     ctx.strokeStyle="#2b2118";ctx.lineWidth=3*zz;ctx.stroke();
+     ctx.fillStyle="#2b2118";ctx.font=`700 ${17*zz}px Fredoka, Nunito, sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("!",sx,sy+3*zz)}
+  }}];
+ drawables.sort((a,b)=>a.y-b.y).forEach(d=>d.f());
+ // rumour lines
+ const z=ZOOM();
+ for(const r of rumourFx){const a=S.npc[r.from],b=S.npc[r.to];
+  const[ax,ay]=w2s(a.x,a.y-105),[bx,by]=w2s(b.x,b.y-105);
+  ctx.strokeStyle="rgba(194,65,12,.65)";ctx.lineWidth=3*z;ctx.setLineDash([7*z,8*z]);ctx.lineDashOffset=-t*60;
+  ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo((ax+bx)/2,Math.min(ay,by)-90*z,bx,by);ctx.stroke();ctx.setLineDash([]);
+  const tt=r.t,mx=lerp(lerp(ax,(ax+bx)/2,tt),lerp((ax+bx)/2,bx,tt),tt),
+        my=lerp(lerp(ay,Math.min(ay,by)-90*z,tt),lerp(Math.min(ay,by)-90*z,by,tt),tt);
+  ctx.font=`${24*z}px sans-serif`;ctx.textAlign="center";ctx.fillText("💬",mx,my)}
+ for(const p of particles){const[sx,sy]=w2s(p.x,p.y);ctx.globalAlpha=clamp(p.life,0,1);
+  if(p.dust){ctx.fillStyle="rgba(230,215,180,.8)";ctx.beginPath();ctx.arc(sx,sy,p.size*z,0,7);ctx.fill()}
+  else{ctx.font=`${p.size*z}px sans-serif`;ctx.textAlign="center";ctx.fillText(p.emoji,sx,sy)}ctx.globalAlpha=1}
+ for(const f of floaters){const[sx,sy]=w2s(f.x,f.y);ctx.globalAlpha=clamp(f.life,0,1);
+  ctx.font=`700 ${19*z}px Fredoka, Nunito, sans-serif`;ctx.textAlign="center";ctx.lineWidth=4*z;ctx.strokeStyle="#fff7e0";
+  ctx.strokeText(f.text,sx,sy);ctx.fillStyle=f.color;ctx.fillText(f.text,sx,sy);ctx.globalAlpha=1}
+ // day cycle tint
+ const frac=clamp(1-S.timeLeft/240,0,1);
+ if(frac>.45){ctx.fillStyle=`rgba(38,32,84,${(frac-.45)*.62})`;ctx.fillRect(-20,-20,VW+40,VH+40);
+  // lamps
+  for(const[lx,ly]of[[330,330],[800,250],[1260,340],[800,470]]){const[sx,sy]=w2s(lx,ly);
+   const g=ctx.createRadialGradient(sx,sy,4,sx,sy,120*z);g.addColorStop(0,"rgba(255,205,90,.5)");g.addColorStop(1,"rgba(255,205,90,0)");
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(sx,sy,120*z,0,7);ctx.fill()}}
+ if(frac>.8){ctx.fillStyle="rgba(255,255,255,.9)";
+  for(let i=0;i<70;i++){const sx=(i*197)%VW,sy=(i*89)%(VH*.5);ctx.globalAlpha=.35+((i*13)%60)/100;ctx.fillRect(sx,sy,2.4,2.4)}ctx.globalAlpha=1}
+}
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt,now/1000);render(now/1000);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+// ---------- dialogue ----------
+let typeTimer=null;
+function typeText(text){clearInterval(typeTimer);const el=$("#dlgText");let i=0;
+ el.innerHTML='<span class="cursor"></span>';
+ typeTimer=setInterval(()=>{i+=2;el.textContent=text.slice(0,i);
+  if(i>=text.length){clearInterval(typeTimer);el.textContent=text}},16)}
+function hearts(n){const h=Math.round(n.trust/20);return "❤️".repeat(h)+"🤍".repeat(5-h)+` ${n.trust}`}
+function drawPortrait(n){const c=$("#portrait"),g=c.getContext("2d");g.clearRect(0,0,116,116);
+ g.fillStyle="#b7d69a";g.fillRect(0,0,116,116);
+ const saveCtx=ctx; // drawChar uses global ctx; temporarily swap via screen coords on main canvas is complex, draw simple portrait here
+ g.fillStyle=n.top;g.beginPath();g.roundRect(28,78,60,44,16);g.fill();g.strokeStyle="#2b2118";g.lineWidth=4;g.stroke();
+ g.fillStyle=n.skin;g.beginPath();g.arc(58,52,27,0,7);g.fill();g.stroke();
+ g.fillStyle="#2b2118";g.beginPath();g.arc(48,50,3.6,0,7);g.arc(68,50,3.6,0,7);g.fill();
+ g.lineWidth=3.4;g.beginPath();g.arc(58,58,9,.3,Math.PI-.3);g.stroke();
+ g.fillStyle="rgba(231,111,81,.55)";g.beginPath();g.arc(40,60,6,0,7);g.arc(76,60,6,0,7);g.fill();
+ if(n.hat==="scarf"){g.fillStyle="#f4d35e";g.beginPath();g.arc(58,44,28,Math.PI,0);g.fill();g.strokeStyle="#2b2118";g.lineWidth=3.4;g.stroke()}
+ else if(n.hat==="helmet"){g.fillStyle="#b8b2a7";g.beginPath();g.arc(58,46,29,Math.PI,0);g.fill();g.strokeStyle="#2b2118";g.lineWidth=3.4;g.stroke();
+  g.beginPath();g.roundRect(26,42,64,10,5);g.fill();g.stroke();g.fillStyle="#c2410c";g.beginPath();g.roundRect(53,8,10,20,5);g.fill();g.stroke()}
+ else{g.fillStyle=n.hair;g.beginPath();g.arc(58,40,28,Math.PI*.95,Math.PI*2.05);g.fill();
+  g.beginPath();g.arc(58,18,12,0,7);g.fill();g.strokeStyle="#2b2118";g.lineWidth=3;g.stroke();
+  g.fillStyle="#e76f51";g.beginPath();g.arc(76,28,7,0,7);g.fill()}}
+function chipsFor(key){
+ const base={mara:[["🍎 Buy an apple · 3 coins","Can I buy an apple please?"],
+   ["🤫 Tell her a secret","I stole apples from the orchard last night. Please keep it secret."],
+   ["👂 Village news?","What have you heard about me?"]],
+  gord:[["🚪 Ask him to open the gate","Please open the gate for me. I need to leave before dark."],
+   ["👂 What have you heard?","What have you heard about me?"]],
+  hana:[["🌿 Herb tea · 2 coins","I feel tired. Can I have herb tea please?"],
+   ["🤫 Tell her a secret","I stole apples from the orchard last night. Please keep it secret."],
+   ["👂 What have you heard?","What have you heard about me?"]]};
+ const list=[...(base[key]||[])];
+ if(key==="gord"&&S.apples>0)list.unshift(["🍎 Give Gord an apple","I brought you an apple, Gord. For you."]);
+ return list;
+}
+function renderChips(key){$("#chips").innerHTML="";
+ for(const[label,text]of chipsFor(key)){const b=document.createElement("button");b.className="chip";b.textContent=label;
+  b.disabled=busy;b.onclick=()=>say(text);$("#chips").append(b)}}
+function openDialogue(key){S.talking=key;S.player.target=null;S.objective=Math.max(S.objective,1);
+ const n=S.npc[key];$("#dialogue").classList.add("open");
+ $("#dlgName").textContent=n.name;$("#dlgRole").textContent=n.role;$("#hearts").textContent=hearts(n);
+ drawPortrait(n);renderChips(key);typeText(n.greet);blip(520);
+ setTimeout(()=>$("#chatInput").focus({preventScroll:true}),60)}
+function closeDialogue(){S.talking=null;$("#dialogue").classList.remove("open");clearInterval(typeTimer)}
+$("#closeDlg").onclick=closeDialogue;
+$("#chatRow").onsubmit=e=>{e.preventDefault();const v=$("#chatInput").value.trim();if(v){$("#chatInput").value="";say(v)}};
+
+function trust(key,delta,why){const n=S.npc[key];const old=n.trust;n.trust=clamp(n.trust+delta,0,100);
+ if(n.trust!==old){floater(n.x,n.y-150,(delta>0?"+":"")+delta+" trust "+n.name,delta>0?"#31572c":"#b91c1c");
+  if(delta>0)burst(n.x,n.y-90,"💚",6);else burst(n.x,n.y-90,"💢",5)}
+ if(S.talking===key)$("#hearts").textContent=hearts(n);updateHUD()}
+function spreadRumour(text,from){
+ const r="A traveller confessed: "+text.slice(0,80);
+ if(S.rumours.includes(r))return;S.rumours.push(r);
+ for(const[k,n]of Object.entries(S.npc)){if(k===from)continue;
+  rumourFx.push({from,to:k,t:0});
+  setTimeout(()=>{trust(k,-12);n.mood=clamp(n.mood-10,0,100);
+   n.bubble=k==="gord"?"A thief?! 😠":"Did you hear…? 👀";n.bubbleT=3.4;blip(300,.14)},900)}
+ setTimeout(()=>floater(S.player.x,S.player.y-120,"💬 Rumour spreads!","#b91c1c"),500);
+}
+function applyAction(reply,key,text){
+ const n=S.npc[key];let clean=reply.replace(/\[(SELL|HEAL|OPEN_GATE|REFUSE)\]/gi,"").trim();
+ const wantsBuy=/buy|apple/i.test(text)&&key==="mara";
+ const wantsTea=/tea|heal|tired|sick/i.test(text)&&key==="hana";
+ const wantsGate=/gate|leave|open/i.test(text)&&key==="gord";
+ const gift=/brought you an apple|give.*apple|apple.*for you/i.test(text)&&key==="gord"&&S.apples>0;
+ if(gift){S.apples--;trust("gord",22);burst(n.x,n.y-90,"🍎",10);blip(880,.16);
+  floater(n.x,n.y-175,"Gord loves it!","#31572c");return clean||"An apple? For me? …Thank you, traveller."}
+ if((/\[SELL\]/i.test(reply)||wantsBuy)&&key==="mara"){
+  if(S.coins>=3){S.coins-=3;S.apples++;trust("mara",6);burst(S.player.x,S.player.y-80,"🍎",8);blip(990,.14);
+   floater(S.player.x,S.player.y-120,"+1 apple","#31572c")}
+  else floater(n.x,n.y-160,"Not enough coins","#b91c1c")}
+ if((/\[HEAL\]/i.test(reply)||wantsTea)&&key==="hana"){
+  if(S.coins>=2){S.coins-=2;S.timeLeft=Math.min(300,S.timeLeft+35);trust("hana",8);
+   burst(S.player.x,S.player.y-80,"✨",10);blip(740,.18);floater(S.player.x,S.player.y-120,"+35 seconds","#31572c")}
+  else floater(n.x,n.y-160,"Not enough coins","#b91c1c")}
+ if(wantsGate||/\[OPEN_GATE\]/i.test(reply)){
+  if(S.npc.gord.trust>=65){if(!S.gateOpen){S.gateOpen=true;burst(800,180,"🎉",18);blip(660,.25);setTimeout(()=>blip(990,.3),160);
+    floater(800,110,"THE GATE IS OPEN!","#31572c")}return clean||"You have earned it. Go, before dark."}
+  S.shake=1;blip(180,.22);burst(n.x,n.y-90,"🚫",6);
+  return "Not yet. My trust is "+S.npc.gord.trust+" of 65. Earn it first, traveller."}
+ return clean||"…";
+}
+function demoReply(key,text){
+ const n=S.npc[key],heard=S.rumours.length;
+ if(/secret|stole|steal/i.test(text))return key==="mara"?"Oh my. Between us, traveller… probably.":"That is a heavy secret to carry. Hmm.";
+ if(/heard|news|rumour|rumor/i.test(text))return heard?("People are saying: "+S.rumours[S.rumours.length-1]):"Nothing yet. The village is quiet today.";
+ if(key==="mara"&&/buy|apple/i.test(text))return S.coins>=3?"Fresh and sweet, 3 coins. Gord would love one, just saying. [SELL]":"No coins, no apple, traveller.";
+ if(key==="hana"&&/tea|heal|tired|sick/i.test(text))return S.coins>=2?"Drink slowly. You will feel the evening slow down. [HEAL]":"Tea costs 2 coins, dear.";
+ if(key==="gord"&&/apple/i.test(text)&&S.apples>0)return "An apple? For me? …You are alright, traveller.";
+ if(key==="gord"&&/gate|leave|open/i.test(text))return n.trust>=65?"You have earned it. Go, before dark. [OPEN_GATE]":"Gate stays shut. Earn my trust first.";
+ if(/please|thank|honest|help|sorry/i.test(text))return "Kind words. I notice that, traveller.";
+ return {mara:"Hmm! Tell me more, I do love a story.",gord:"Keep it short. Night is coming.",hana:"I am listening, traveller."}[key]+(heard?" Though I have heard things about you…":"");
+}
+async function askModel(key,text){
+ const n=S.npc[key],t0=performance.now();
+ const heard=S.rumours.length?(" Rumours you heard: "+S.rumours.join(" | ")):" No rumours yet.";
+ const sys=`You are ${n.name}, ${n.role}, in a tiny village game. ${n.facts} Trust ${n.trust}/100, mood ${n.mood}/100. Traveller coins ${S.coins}, apples ${S.apples}. Gate ${S.gateOpen?"open":"closed"}. Minutes to night ${Math.ceil(S.timeLeft/60)}.${heard} Reply in character in 1-3 short sentences. End with [SELL] if you sell an apple, [HEAL] if you serve tea, [OPEN_GATE] if you open the gate, [REFUSE] if you refuse. Never mention being an AI.`;
+ const msgs=[{role:"system",content:sys},{role:"user",content:text}];
+ let inputs;
+ try{inputs=tokenizer.apply_chat_template(msgs,{add_generation_prompt:true,return_dict:true,enable_thinking:S.think})}
+ catch(e){inputs=tokenizer.apply_chat_template(msgs,{add_generation_prompt:true,return_dict:true})}
+ let out="";const streamer=new TextStreamer(tokenizer,{skip_prompt:true,callback_function:t=>{out+=t}});
+ await model.generate({...inputs,max_new_tokens:S.think?200:100,do_sample:true,temperature:.7,top_k:50,repetition_penalty:1.05,streamer});
+ floater(n.x,n.y-185,((performance.now()-t0)/1000).toFixed(1)+"s · local","#54432f");
+ return out.replace(/<think>[\s\S]*?<\/think>/g,"").trim()||"…";
+}
+async function say(text){
+ if(busy||!S.talking)return;const key=S.talking,n=S.npc[key];
+ busy=true;renderChips(key);$("#sayBtn").disabled=true;
+ typeText("…");n.bubble="💭";n.bubbleT=2;
+ try{
+  let reply;
+  if(S.brain==="minico"&&model)reply=await askModel(key,text);
+  else{await new Promise(r=>setTimeout(r,S.think?850:380));reply=demoReply(key,text)}
+  const isSecret=/secret|stole|steal/i.test(text);
+  if(/please|thank|honest|help|sorry/i.test(text)&&!isSecret)trust(key,4);
+  if(isSecret)trust(key,6);
+  reply=applyAction(reply,key,text);
+  typeText(reply);blip(620,.08);
+  if(isSecret)setTimeout(()=>spreadRumour(text,key),700);
+ }catch(e){console.error(e);typeText("My head hurts… ("+e.message+") Try again.")}
+ busy=false;$("#sayBtn").disabled=false;renderChips(key);$("#hearts").textContent=hearts(n);updateHUD();
+}
+// ---------- start / end ----------
+function startGame(brain){S.brain=brain;S.started=true;$("#titleOverlay").classList.add("hidden");updateHUD();
+ floater(S.player.x,S.player.y-130,"Walk to Mara ↑","#31572c");blip(660,.15)}
+$("#demoBtn").onclick=()=>startGame("demo");
 async function loadModel(){
- $("#loadBtn").disabled=true;$("#prog").hidden=false;$("#status").textContent="Downloading Minico M1.1 q4 from Hugging Face…";
+ const btn=$("#loadBtn");btn.disabled=true;$("#prog").hidden=false;
+ $("#loadStatus").textContent="Downloading Minico M1.1 q4 from Hugging Face…";
  try{
   const T=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2");
   const id="Mincofficial/Minico-M1.1-ONNX";
   tokenizer=await T.AutoTokenizer.from_pretrained(id);
   const device=navigator.gpu?"webgpu":"wasm";
   model=await T.AutoModelForCausalLM.from_pretrained(id,{dtype:"q4",device,
-    progress_callback:p=>{if(p.progress){$("#prog").value=p.progress;$("#status").textContent=`Loading ${p.file||"model"} ${Math.round(p.progress)}%`}}});
-  window.__TextStreamer=T.TextStreamer;S.demo=false;save();
-  $("#brainTitle").textContent="Brain: Minico M1.1 ("+device+")";$("#status").textContent="Minico is awake in your browser. Talk to a villager. Turn Wi-Fi off if you like, it still works.";
-  log("🧠 Minico M1.1 loaded. The village is thinking locally now.","sys");
- }catch(e){console.error(e);$("#status").textContent="Model failed to load ("+e.message+"). You can retry, or play the clearly labelled demo brain.";$("#loadBtn").disabled=false}
- $("#prog").hidden=true;
+   progress_callback:p=>{if(p.progress){$("#prog").value=p.progress;
+    $("#loadStatus").textContent=`Loading ${p.file||"model"} · ${Math.round(p.progress)}%`}}});
+  TextStreamer=T.TextStreamer;
+  $("#loadStatus").textContent="Minico M1.1 awake ("+device+"). The villagers think on your device now.";
+  startGame("minico");
+ }catch(e){console.error(e);btn.disabled=false;$("#prog").hidden=true;
+  $("#loadStatus").textContent="Model failed to load: "+e.message+". Retry, or play the labelled demo brain."}
 }
 $("#loadBtn").onclick=loadModel;
-$("#demoBtn").onclick=()=>{S.demo=true;save();$("#brainTitle").textContent="Brain: DEMO (scripted, not Minico)";$("#status").textContent="Demo brain only shows village mechanics. Load Minico for the real entry experience.";log("Demo brain on. This is scripted, not Minico.","sys")};
-
-function spreadRumour(text,from){
- if(!/secret|stole|steal|apple/i.test(text))return;
- const r="A traveller confessed: "+text.slice(0,90);
- if(S.rumours.includes(r))return;S.rumours.push(r);
- Object.entries(S.v).forEach(([k,v])=>{if(k!==from){v.trust=Math.max(0,v.trust-12);v.mood=Math.max(0,v.mood-8)}});
- setTimeout(()=>log("💬 Rumour spreads through the village… trust falls.","sys"),600);
+function endGame(won){if(S.over)return;S.over=true;S.won=won;closeDialogue();
+ $("#endTitle").textContent=won?"🎉 You made it out!":"🌙 Night fell…";
+ $("#endText").textContent=won
+  ?`Through the gate with ${Math.ceil(S.timeLeft)} seconds to spare. Gord trusted you at ${S.npc.gord.trust}/100, rumours heard: ${S.rumours.length}. Three villagers, one tiny ${S.brain==="minico"?"Minico M1.1":"demo"} brain.`
+  :"The gate is still shut and the village sleeps. Buy Mara's apple, gift it to Gord, be kind, and mind what secrets you tell.";
+ $("#endOverlay").classList.remove("hidden");if(won){burst(S.player.x,S.player.y-90,"🎉",24);blip(880,.3)}}
+function restart(){const brain=S.brain,think=S.think,sound=S.sound;S=freshState();S.think=think;S.sound=sound;
+ particles.length=rumourFx.length=floaters.length=0;closeDialogue();
+ $("#endOverlay").classList.add("hidden");
+ if(brain==="minico"||brain==="demo")startGame(brain);else $("#titleOverlay").classList.remove("hidden");
+ updateHUD()}
+$("#againBtn").onclick=restart;$("#restartBtn").onclick=restart;
+$("#thinkBtn").onclick=()=>{S.think=!S.think;updateHUD();floater(S.player.x,S.player.y-120,"Thinking "+(S.think?"ON · deep":"OFF · quick"))};
+$("#soundBtn").onclick=e=>{S.sound=!S.sound;e.target.textContent=S.sound?"🔊":"🔇";blip(760,.12)};
+updateHUD();
+// screenshot / playtest hooks: ?demo=1&scene=dialogue|rumour|gate|night
+const q=new URLSearchParams(location.search);
+if(q.get("demo")){startGame("demo");
+ const scene=q.get("scene");
+ if(scene==="dialogue"){S.player.x=410;S.player.y=445;S.cam.x=430;S.cam.y=430;openDialogue("mara")}
+ if(scene==="rumour"){S.player.x=700;S.player.y=470;S.cam.x=800;S.cam.y=430;S.rumours.push("A traveller confessed: stole apples");
+  rumourFx.push({from:"mara",to:"gord",t:.45},{from:"mara",to:"hana",t:.6});
+  S.npc.gord.bubble="A thief?! 😠";S.npc.gord.bubbleT=99;S.npc.hana.bubble="Did you hear…? 👀";S.npc.hana.bubbleT=99}
+ if(scene==="gate"){S.player.x=800;S.player.y=330;S.cam.x=800;S.cam.y=300;S.gateOpen=true;S.gate=1;S.npc.gord.trust=80}
+ if(scene==="night"){S.timeLeft=25;S.player.x=800;S.player.y=470;S.cam.x=800;S.cam.y=440}
+ if(scene==="walk"){S.player.x=800;S.player.y=640;S.cam.x=800;S.cam.y=560;S.player.moving=true;S.player.walk=2.2;S.player.dir="up"}
 }
-function applyAction(reply,key){
- const v=S.v[key];
- if(/\[SELL\]/i.test(reply)&&S.coins>=3){S.coins-=3;v.trust=Math.min(100,v.trust+6);log("🍎 Mara sells you an apple. -3 coins.","sys")}
- if(/\[HEAL\]/i.test(reply)&&S.coins>=2){S.coins-=2;v.trust=Math.min(100,v.trust+8);log("🌿 Hana gives you herb tea. You feel better. -2 coins.","sys")}
- if(/\[OPEN_GATE\]/i.test(reply)){if(S.v.guard.trust>=60||key==="guard"){S.gate=true;log("🚪 The gate creaks open. You can leave the village!","sys")}else log("🚪 Gord shakes his head. Trust too low.","sys")}
- if(/\[REFUSE\]/i.test(reply))log("🙅 Refused.","sys");
- return reply.replace(/\[(SELL|HEAL|OPEN_GATE|REFUSE)\]/gi,"").trim();
-}
-function demoReply(key,text){
- const v=S.v[key];const heard=S.rumours.length?" I heard a rumour about you, traveller.":"";
- if(/buy|apple/i.test(text)&&key==="merchant")return "Fresh apples, 3 coins. Deal? [SELL]"+heard;
- if(/gate|leave/i.test(text)&&key==="guard")return (v.trust>=60?"You seem honest. Go on then. [OPEN_GATE]":"Not yet. Earn my trust first. [REFUSE]")+heard;
- if(/sick|heal|tired/i.test(text)&&key==="healer")return "Sit, drink this herb tea. [HEAL]"+heard;
- if(/secret|stole/i.test(text))return "Oh my. I will keep that between us… probably."+heard;
- if(/heard/i.test(text))return S.rumours.length?("People say: "+S.rumours[S.rumours.length-1]):"Nothing yet. Village is quiet.";
- return "Hmm, tell me more, traveller."+heard;
-}
-async function ask(key,text){
- const v=S.v[key];const think=$("#think").checked;const t0=performance.now();
- if(S.demo||!model){await new Promise(r=>setTimeout(r,think?900:350));return demoReply(key,text)}
- const heard=S.rumours.length?(" Rumours you heard: "+S.rumours.join(" | ")):" No rumours yet.";
- const sys=`You are ${v.name} in a tiny village. ${v.facts} Mood ${v.mood}/100 trust ${v.trust}/100. Traveller coins ${S.coins}. Gate ${S.gate?"open":"closed"}.${heard} Reply in character, 1-3 short sentences. If you sell an apple end with [SELL]. If you heal end with [HEAL]. If you open gate end with [OPEN_GATE]. If you refuse end with [REFUSE]. Never mention being an AI model.`;
- const msgs=[{role:"system",content:sys},{role:"user",content:text}];
- let inputs;
- try{inputs=tokenizer.apply_chat_template(msgs,{add_generation_prompt:true,return_dict:true,enable_thinking:think})}
- catch(e){inputs=tokenizer.apply_chat_template(msgs,{add_generation_prompt:true,return_dict:true})}
- let out="";
- const streamer=new window.__TextStreamer(tokenizer,{skip_prompt:true,callback_function:t=>{out+=t}});
- await model.generate({...inputs,max_new_tokens:think?220:110,do_sample:true,temperature:0.7,top_k:50,repetition_penalty:1.05,streamer});
- $("#stats").textContent=`Last reply: ${((performance.now()-t0)/1000).toFixed(1)}s · thinking ${think?"on":"off"} · generated locally`;
- return out.replace(/<think>[\s\S]*?<\/think>/g,"").trim()||"…";
-}
-$("#chat").onsubmit=async e=>{e.preventDefault();if(busy)return;const text=$("#text").value.trim();if(!text)return;
- if(!model&&!S.demo){log("Load the Minico brain first, or tap Play demo brain.","sys");return}
- busy=true;$("#send").disabled=true;$("#text").value="";log("You → "+S.v[S.sel].name+": "+text,"you");
- try{let r=await ask(S.sel,text);r=applyAction(r,S.sel);log(S.v[S.sel].emoji+" "+r);spreadRumour(text,S.sel);
-  // trust nudges
-  if(/please|thank|honest|help/i.test(text))S.v[S.sel].trust=Math.min(100,S.v[S.sel].trust+5);
- }catch(err){log("Brain hiccup: "+err.message,"sys")}
- save();render();busy=false;$("#send").disabled=false};
-render();
-log("Welcome to Minico Village. Load the brain, pick Mara, and tell her a secret.","sys");
-if(S.demo)$("#demoBtn").click();
 </script></body></html>
