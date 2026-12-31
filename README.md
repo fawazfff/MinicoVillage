@@ -51,3 +51,13 @@ warmup before play starts. Verified live: model loads, Mara replies locally.
 Villagers remember recent talk per character. Prompt is built manually in the exact
 M1.1 chat format (empty think block when thinking is off) because the model
 card warns some Transformers.js versions ignore `enable_thinking`.
+
+## Post-entry audit fixes
+Negation-aware intent checks (saying you hate tea or did not steal no longer
+triggers a purchase or rumour), confessing theft to Gord now costs trust,
+repeat apple/tea gifts have diminishing trust, model [REFUSE] tags block
+transactions, a dead model worker is reported honestly instead of silently
+falling back to scripted replies, dialogue busy state always resets, typing
+in chat no longer moves the player, accidental restart needs a second tap,
+phone HUD no longer overlaps, and accessibility labels/pressed states were
+added across dialogue, difficulty, inventory and download progress.
