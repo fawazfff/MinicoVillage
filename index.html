@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #f4d35e;outline-offse
 @media(max-width:640px){#invbar{bottom:262px;max-width:58vw}#hint{bottom:8px;font-size:11px}#minimap{width:96px;height:62px;bottom:auto;top:118px}}
 @media(pointer:coarse){#minimap{bottom:auto;top:118px}}
 @media(pointer:coarse){#joy{display:block}#talkBtn{display:block}#brainbar{bottom:auto;top:64px}}
-@media(max-width:640px){#objective{max-width:47vw;padding:7px 9px}#objective b{font-size:13px}#objective span{font-size:11px}.qstep{font-size:9px;padding:1px 5px;border-width:1.5px}.pill{font-size:12px;padding:5px 8px}.iconbtn{width:34px;height:34px;min-width:34px;font-size:15px}#stats{gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:49vw}#dlgText{font-size:15px}#joy{display:block;bottom:70px}#talkBtn{display:block;bottom:84px}#brainbar{bottom:198px;top:auto;left:12px;flex-direction:column;align-items:flex-start;gap:5px}#minimap{width:88px;height:56px;top:158px;bottom:auto;right:12px}#toast{top:158px;font-size:12px}}
+@media(max-width:640px){.panel{padding:18px 16px}.panel h1{font-size:36px}.keys .key:first-child{display:none}#objective{max-width:52vw;padding:7px 9px}#objective b{font-size:13px}#objective span{font-size:11px}.qstep{font-size:9px;padding:1px 5px;border-width:1.5px}.pill{font-size:12px;padding:5px 8px}.iconbtn{width:34px;height:34px;min-width:34px;font-size:15px}#stats{gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:49vw}#dlgText{font-size:15px}#joy{display:block;bottom:70px}#talkBtn{display:block;bottom:84px}#brainbar{bottom:198px;top:auto;left:12px;flex-direction:column;align-items:flex-start;gap:5px}#minimap{width:88px;height:56px;top:158px;bottom:auto;right:12px}#toast{top:158px;font-size:12px}}
 </style></head><body>
 <div id="wrap">
 <canvas id="game"></canvas>
@@ -130,7 +130,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #f4d35e;outline-offse
   <div class="seg" id="diffSeg" aria-label="Difficulty"><button data-diff="cozy">🌿 Cozy</button><button data-diff="normal" class="on">☀️ Normal</button><button data-diff="hard">🌙 Hard</button></div>
   <p id="bestLine"></p>
   <div class="btnrow">
-    <button class="bigbtn" id="loadBtn" style="font-size:19px;padding:16px 28px">🧠 Play with real Minico M1.1 · q8 WebGPU</button>
+    <button class="bigbtn" id="loadBtn" style="font-size:19px;padding:16px 28px">🧠 Play with real Minico M1.1 · 491MB q8 WebGPU</button>
     <button class="bigbtn alt" id="demoBtn" style="font-size:13px;padding:9px 16px;opacity:.85">No download: scripted demo only</button>
   </div>
   <p id="loadStatus">Judges: use the real Minico button. It downloads once from Hugging Face, caches in your browser, then villagers think locally with no server. Demo is only a scripted fallback.</p>
@@ -156,7 +156,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 const WORLD={w:1600,h:1000};
 const NPC_DEF={
  mara:{name:"Mara",role:"Merchant · loves gossip",x:330,y:430,skin:"#8d5524",hair:"#2b2118",top:"#c2410c",bottom:"#7c2d12",hat:"scarf",facts:"You sell apples for 3 coins at your stall. You love gossip and keep secrets badly. You know Gord the guard loves apples.",trust:50,mood:65,greet:"Traveller! Fresh apples, village news, both cheap. What brings you?"},
- gord:{name:"Gord",role:"Guard · keeps the gate",x:800,y:300,skin:"#f1c27d",hair:"#4a3721",top:"#31572c",bottom:"#3f3d2b",hat:"helmet",facts:"You guard the north gate. You open it only for people you trust. You hate thieves. You secretly love apples. Night is coming.",trust:45,mood:50,greet:"Halt. Gate stays shut unless I trust you. State your business."},
+ gord:{name:"Gord",role:"Guard · keeps the gate",x:685,y:305,skin:"#f1c27d",hair:"#4a3721",top:"#31572c",bottom:"#3f3d2b",hat:"helmet",facts:"You guard the north gate. You open it only for people you trust. You hate thieves. You secretly love apples. Night is coming.",trust:45,mood:50,greet:"Halt. Gate stays shut unless I trust you. State your business."},
  hana:{name:"Hana",role:"Healer · herb tea",x:1260,y:450,skin:"#e0ac69",hair:"#1c1c1c",top:"#6d597a",bottom:"#46324f",hat:"bun",facts:"You heal tired travellers with herb tea for 2 coins. Tea gives them more time before night. You are kind and you listen.",trust:55,mood:72,greet:"You look tired, traveller. Sit a moment. Tea? Talk? Both help."}};
 let S;
 const DIFFS={cozy:{time:300,coins:16,need:55,rumour:-8,label:"Cozy"},normal:{time:240,coins:12,need:65,rumour:-12,label:"Normal"},hard:{time:180,coins:9,need:72,rumour:-18,label:"Hard"}};
@@ -166,7 +166,7 @@ function freshState(){const d=DIFFS[chosenDiff];return{started:false,demo:false,
  player:{x:800,y:800,dir:"up",moving:false,walk:0,target:null},
  cam:{x:800,y:650},coins:d.coins,apples:0,gate:0,gateOpen:false,timeLeft:d.time,elapsed:0,
  npc:Object.fromEntries(Object.entries(NPC_DEF).map(([k,v])=>[k,{...v,homeX:v.x,homeY:v.y,tx:v.x,ty:v.y,wanderT:2+Math.random()*4,moving:false,walk:Math.random()*6,dir:'down',bob:Math.random()*6,bubble:"",bubbleT:0}])),
- rumours:[],talking:null,over:false,won:false,shake:0,objective:0,paused:false,squash:0,stepAcc:0}}
+ rumours:[],history:{mara:[],gord:[],hana:[]},kindCount:{},secretTold:{},boughtOnce:false,teaOnce:false,runId:0,met:{},talking:null,over:false,won:false,shake:0,objective:0,paused:false,squash:0,stepAcc:0}}
 S=freshState();
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let modelWorker=null,modelReady=false,modelDevice="",busy=false;
@@ -400,7 +400,7 @@ addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 cv.addEventListener("pointerdown",e=>{if(!S.started||S.talking||S.over)return;
  const[wx,wy]=s2w(e.clientX,e.clientY);
  for(const[k,n]of Object.entries(S.npc))if(Math.hypot(wx-n.x,wy-n.y+50)<70){S.player.target={x:n.x+(S.player.x<n.x?-62:62),y:n.y+8,talk:k};return}
- S.player.target={x:clamp(wx,50,WORLD.w-50),y:clamp(wy,120,WORLD.h-40)}});
+ S.player.target={x:clamp(wx,50,WORLD.w-50),y:clamp(wy,S.gateOpen?110:205,WORLD.h-40)}});
 // joystick
 const joy=$("#joy"),knob=$("#joyKnob");let joyId=null;
 joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
@@ -425,7 +425,7 @@ function blip(f=660,d=.09){if(!S.sound)return;try{audioCtx=audioCtx||new(window.
 const hudCache={};
 function setText(id,v){if(hudCache[id]!==v){hudCache[id]=v;$(id).textContent=v}}
 function questStepsHTML(){
- const steps=[["Meet Mara",S.objective>0],["Help village",S.apples>0||S.errands.letterDone||S.errands.herbsDone||S.errands.teaGift||S.npc.gord.trust>=S.need],["Gord "+S.need+" trust",S.npc.gord.trust>=S.need],["Gate open",S.gateOpen],["Walk out",S.won]];
+ const steps=[["Meet Mara",!!S.met.mara],["Help village",S.apples>0||S.errands.letterDone||S.errands.herbsDone||S.errands.teaGift||S.npc.gord.trust>=S.need],["Gord "+S.need+" trust",S.npc.gord.trust>=S.need],["Gate open",S.gateOpen],["Walk out",S.won]];
  let now=steps.findIndex(x=>!x[1]);
  return steps.map((x,i)=>`<span class="qstep ${x[1]?"done":i===now?"now":""}">${x[1]?"✓ ":""}${x[0]}</span>`).join("");
 }
@@ -446,11 +446,14 @@ function updateHUD(){syncInv();
  setText("#thinkBtn","Thinking: "+(S.think?"on":"off"));
  const obj=S.gateOpen?["The gate is open!","Walk north through the gate before night."]
   :S.npc.gord.trust>=S.need?["Gord trusts you","Ask Gord to open the gate."]
+  :S.inv.letter>0?["Deliver Mara's letter","Take it to Hana at her hut, east side."]
+  :S.inv.herbs>0?["Herbs for Gord","Take pond herbs to Gord at the gate."]
+  :S.inv.tea>0?["Tea for Gord","Warm tea might soften the guard."]
   :S.apples>0?["Gord loves apples","Take the apple to Gord at the gate."]
   :S.objective===0?["Leave the village before night","Walk to Mara at her stall. She knows everyone."]
   :["Earn Gord's trust ("+S.npc.gord.trust+"/"+S.need+")","Apple, letter errand, pond herbs, tea gift, or kind words."];
  setText("#objTitle",obj[0]);
- const tgt=S.gateOpen?{x:800,y:150}:S.apples>0||S.objective>0?S.npc.gord:S.npc.mara;
+ const tgt=S.gateOpen?{x:800,y:150}:S.inv.letter>0?S.npc.hana:S.apples>0||S.inv.herbs>0||S.inv.tea>0||S.objective>0?S.npc.gord:S.npc.mara;
  const dist=S.started&&!S.over?Math.round(Math.hypot(S.player.x-tgt.x,S.player.y-tgt.y)/10):0;
  setText("#objSub",obj[1]+(dist>4?` · ${dist}m away`:""));
  const qs=questStepsHTML();if(hudCache.qs!==qs){hudCache.qs=qs;$("#questSteps").innerHTML=qs}
@@ -458,7 +461,7 @@ function updateHUD(){syncInv();
 function step(dt,t){
  if(S.paused)return;
  if(S.started&&!S.over){
-  if(!S.talking)S.timeLeft-=dt;
+  if(!busy)S.timeLeft-=dt*(S.talking?.25:1);
   S.elapsed+=dt;
   if(S.timeLeft<=0){S.timeLeft=0;endGame(false)}
   // movement
@@ -466,7 +469,7 @@ function step(dt,t){
   if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;
   if(keys.w||keys.arrowup)dy-=1;if(keys.s||keys.arrowdown)dy+=1;
   if(dx||dy)S.player.target=null;
-  if(!dx&&!dy&&S.player.target){const tg=S.player.target,ddx=tg.x-S.player.x,ddy=tg.y-S.player.y,d=Math.hypot(ddx,ddy);
+  if(!dx&&!dy&&S.player.target){const tg=S.player.target;if(tg.talk&&S.npc[tg.talk]){tg.x=S.npc[tg.talk].x+(S.player.x<S.npc[tg.talk].x?-62:62);tg.y=S.npc[tg.talk].y+8}const ddx=tg.x-S.player.x,ddy=tg.y-S.player.y,d=Math.hypot(ddx,ddy);tg.stuck=(tg.stuck||0)+dt;if(tg.stuck>7){S.player.target=null;toast("Path blocked — tap closer or use WASD")}else
    if(d<9){const talk=tg.talk;S.player.target=null;if(talk&&nearNPC()===talk)openDialogue(talk)}
    else{dx=ddx/d;dy=ddy/d}}
   const moving=(dx||dy)&&!S.talking;
@@ -495,10 +498,10 @@ function step(dt,t){
  // NPC idle wander around home, pause for player/dialogue
  for(const[k,n]of Object.entries(S.npc)){n.moving=false;
   if(S.started&&!S.over&&S.talking!==k&&Math.hypot(S.player.x-n.x,S.player.y-n.y)>130){n.wanderT-=dt;
-   if(n.wanderT<=0){n.wanderT=3+Math.random()*5;n.tx=n.homeX+(Math.random()-.5)*150;n.ty=n.homeY+(Math.random()-.5)*90}
+   if(n.wanderT<=0){n.wanderT=3+Math.random()*5;const wr=k==='gord'?55:150;n.tx=n.homeX+(Math.random()-.5)*wr;n.ty=n.homeY+(Math.random()-.5)*90}
    const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);
    if(d>8){const sp=(k==='gord'?24:38)*dt,nx=n.x+dx/d*sp,ny=n.y+dy/d*sp;
-    if(!collide(nx,ny,k)){n.x=nx;n.y=ny;n.moving=true;n.walk+=dt*8;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}}}}
+    if(!collide(nx,ny,k)&&Math.hypot(nx-S.player.x,ny-S.player.y)>42){n.x=nx;n.y=ny;n.moving=true;n.walk+=dt*8;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}}}}
  // herb pickup near pond
  if(S.started&&!S.over&&!S.errands.herbsDone&&S.inv.herbs===0&&Math.hypot(S.player.x-1135,S.player.y-690)<55){S.inv.herbs=1;burst(1135,660,"🌿",10);toast("🌿 Pond herbs picked. Gord's knee could use these.");blip(820,.15);updateHUD()}
  // camera
@@ -606,8 +609,8 @@ document.addEventListener("visibilitychange",()=>{
 function setPaused(v){if(!S.started||S.over)return;S.paused=v;
  $("#pauseOverlay").classList.toggle("hidden",!v);$("#pauseBtn").textContent=v?"▶":"⏸";
  if(v)toast("Paused ⏸")}
-$("#pauseBtn").onclick=()=>setPaused(!S.paused);
-$("#helpBtn").onclick=()=>setPaused(true);
+$("#pauseBtn").onclick=()=>S.started?setPaused(!S.paused):toast("Load Minico or demo first, then pause with P");
+$("#helpBtn").onclick=()=>S.started?setPaused(true):toast("Goal: earn Gord trust, open gate, walk out before night");
 $("#resumeBtn").onclick=()=>setPaused(false);
 $("#pauseRestartBtn").onclick=()=>{S.paused=false;$("#pauseOverlay").classList.add("hidden");restart()};
 addEventListener("contextmenu",e=>{if(e.target===cv)e.preventDefault()});
@@ -639,7 +642,7 @@ function drawPortrait(n){const c=$("#portrait"),g=c.getContext("2d");g.clearRect
   g.beginPath();g.arc(58,18,12,0,7);g.fill();g.strokeStyle="#2b2118";g.lineWidth=3;g.stroke();
   g.fillStyle="#e76f51";g.beginPath();g.arc(76,28,7,0,7);g.fill()}}
 function chipsFor(key){
- const base={mara:[["🍎 Buy an apple · 3 coins","Can I buy an apple please?"],
+ const base={mara:[["🍎 Buy an apple · "+(S.priceUp?5:3)+" coins","Can I buy an apple please?"],
    ["🤫 Tell her a secret","I stole apples from the orchard last night. Please keep it secret."],
    ["👂 Village news?","What have you heard about me?"]],
   gord:[["🚪 Ask him to open the gate","Please open the gate for me. I need to leave before dark."],
@@ -660,7 +663,7 @@ function chipsFor(key){
 function renderChips(key){$("#chips").innerHTML="";
  for(const[label,text]of chipsFor(key)){const b=document.createElement("button");b.className="chip";b.textContent=label;
   b.disabled=busy;b.onclick=()=>say(text);$("#chips").append(b)}}
-function openDialogue(key){S.talking=key;S.player.target=null;S.objective=Math.max(S.objective,1);
+function openDialogue(key){S.talking=key;S.player.target=null;S.met[key]=true;if(key==="mara")S.objective=Math.max(S.objective,1);
  const n=S.npc[key];$("#dialogue").classList.add("open");
  $("#dlgName").textContent=n.name;$("#dlgRole").textContent=n.role;$("#hearts").textContent=hearts(n);
  drawPortrait(n);renderChips(key);typeText(n.greet);blip(520);
@@ -672,19 +675,19 @@ $("#chatRow").onsubmit=e=>{e.preventDefault();const v=$("#chatInput").value.trim
 function trust(key,delta,why){const n=S.npc[key];const old=n.trust;n.trust=clamp(n.trust+delta,0,100);
  if(n.trust!==old){floater(n.x,n.y-150,(delta>0?"+":"")+delta+" trust "+n.name,delta>0?"#31572c":"#b91c1c");
   if(delta>0)burst(n.x,n.y-90,"💚",6);else burst(n.x,n.y-90,"💢",5)}
- if(S.talking===key)$("#hearts").textContent=hearts(n);updateHUD()}
-function spreadRumour(text,from){
+ if(key==="gord"&&old<S.need&&n.trust>=S.need)toast("💚 Gord trusts you now. Ask him to open the gate!");if(S.talking===key){$("#hearts").textContent=hearts(n);drawPortrait(n)}updateHUD()}
+function spreadRumour(text,from){const run=S.runId;
  const r="A traveller confessed: "+text.slice(0,80);
  if(S.rumours.includes(r))return;S.rumours.push(r);
  for(const[k,n]of Object.entries(S.npc)){if(k===from)continue;
   rumourFx.push({from,to:k,t:0});
-  setTimeout(()=>{trust(k,DIFFS[S.diff].rumour);n.mood=clamp(n.mood-10,0,100);S.priceUp=true;
-   n.bubble=k==="gord"?"A thief?! 😠":"Did you hear…? 👀";n.bubbleT=3.4;blip(300,.14)},900)}
- setTimeout(()=>{floater(S.player.x,S.player.y-120,"💬 Rumour spreads!","#b91c1c");toast("💬 Rumour spreads. Trust falls, Mara raises apple price to 5.")},500);
+  setTimeout(()=>{if(run!==S.runId||S.over)return;trust(k,DIFFS[S.diff].rumour);n.mood=clamp(n.mood-10,0,100);S.priceUp=true;
+   n.bubble=k==="gord"?"A thief?! 😠":"Did you hear…? 👀";n.bubbleT=3.4;blip(300,.14);if(S.talking)renderChips(S.talking);updateHUD()},900)}
+ setTimeout(()=>{if(run!==S.runId||S.over)return;floater(S.player.x,S.player.y-120,"💬 Rumour spreads!","#b91c1c");toast("💬 Rumour spreads. Trust falls, Mara raises apple price to 5.")},500);
 }
 function applyAction(reply,key,text){
  const n=S.npc[key];let clean=reply.replace(/\[(SELL|HEAL|OPEN_GATE|REFUSE)\]/gi,"").trim();
- const wantsBuy=/\bbuy\b|apple please|an apple\?/i.test(text)&&!/secret|stole|steal/i.test(text)&&key==="mara";
+ const wantsBuy=/\bbuy\b|apple please|an apple|want.*apple|get.*apple/i.test(text)&&!/secret|stole|steal/i.test(text)&&key==="mara";
  const wantsTea=/tea|heal me/i.test(text)&&!/secret|stole|steal/i.test(text)&&key==="hana";
  const wantsGate=/gate|leave|open/i.test(text)&&key==="gord";
  const gift=/brought you an apple|give.*apple|apple.*for you/i.test(text)&&key==="gord"&&S.apples>0;
@@ -695,15 +698,15 @@ function applyAction(reply,key,text){
  if(key==="gord"&&/warm tea|brought you.*tea/i.test(text)&&S.inv.tea>0){S.inv.tea=0;S.errands.teaGift=true;trust("gord",14);burst(n.x,n.y-90,"🍵",10);toast("🍵 Gord trust "+S.npc.gord.trust+"/"+S.need+".");return clean||"Warm tea on gate duty? You are alright, traveller."}
  if(gift){S.apples--;trust("gord",22);burst(n.x,n.y-90,"🍎",10);blip(880,.16);
   floater(n.x,n.y-175,"Gord loves it!","#31572c");toast("💚 Gord trust "+S.npc.gord.trust+"/"+S.need+". Ask him to open the gate.");return clean||"An apple? For me? …Thank you, traveller."}
- if((/\[SELL\]/i.test(reply)||wantsBuy)&&key==="mara"){
-  const price=S.priceUp?5:3;if(S.coins>=price){S.coins-=price;S.apples++;trust("mara",6);burst(S.player.x,S.player.y-80,"🍎",8);blip(990,.14);
+ if(wantsBuy&&key==="mara"){
+  const price=S.priceUp?5:3;if(S.coins>=price){S.coins-=price;S.apples++;if(!S.boughtOnce){S.boughtOnce=true;trust("mara",6)}burst(S.player.x,S.player.y-80,"🍎",8);blip(990,.14);
    floater(S.player.x,S.player.y-120,"+1 apple","#31572c");toast("🍎 Apple bought for "+price+" coins. Gord at the gate loves these.")}
   else floater(n.x,n.y-160,"Not enough coins","#b91c1c")}
- if((/\[HEAL\]/i.test(reply)||wantsTea)&&key==="hana"){
-  if(S.coins>=2){S.coins-=2;S.timeLeft=Math.min(300,S.timeLeft+35);trust("hana",8);
+ if(wantsTea&&key==="hana"&&!/tea to go/i.test(text)){
+  if(S.coins>=2){S.coins-=2;S.timeLeft=Math.min(DIFFS[S.diff].time+60,S.timeLeft+35);if(!S.teaOnce){S.teaOnce=true;trust("hana",8)}
    burst(S.player.x,S.player.y-80,"✨",10);blip(740,.18);floater(S.player.x,S.player.y-120,"+35 seconds","#31572c")}
   else floater(n.x,n.y-160,"Not enough coins","#b91c1c")}
- if(wantsGate||/\[OPEN_GATE\]/i.test(reply)){
+ if(wantsGate&&key==="gord"){
   if(S.npc.gord.trust>=S.need){if(!S.gateOpen){S.gateOpen=true;burst(800,180,"🎉",18);blip(660,.25);setTimeout(()=>blip(990,.3),160);
     floater(800,110,"THE GATE IS OPEN!","#31572c");toast("🚪 Gate open! Walk north, out of the village.")}return clean||"You have earned it. Go, before dark."}
   S.shake=1;blip(180,.22);burst(n.x,n.y-90,"🚫",6);
@@ -719,40 +722,42 @@ function demoReply(key,text){
  if(key==="gord"&&/herbs|knee/i.test(text))return "For my knee? Hmph. That is kind. Thank you.";
  if(key==="hana"&&/tea to go/i.test(text))return "Warm tea, to go. Mind the lid.";
  if(key==="gord"&&/warm tea/i.test(text))return "Warm tea on gate duty? You are alright, traveller.";
- if(key==="mara"&&/\bbuy\b|apple please/i.test(text))return S.coins>=3?"Fresh and sweet, 3 coins. Gord would love one, just saying. [SELL]":"No coins, no apple, traveller.";
+ if(key==="mara"&&/\bbuy\b|apple please/i.test(text)){const pr=S.priceUp?5:3;return S.coins>=pr?"Fresh and sweet, "+pr+" coins. Gord would love one, just saying. [SELL]":"No coins, no apple, traveller."}
  if(key==="hana"&&/tea|heal me/i.test(text))return S.coins>=2?"Drink slowly. You will feel the evening slow down. [HEAL]":"Tea costs 2 coins, dear.";
  if(key==="gord"&&/apple/i.test(text)&&S.apples>0)return "An apple? For me? …You are alright, traveller.";
- if(key==="gord"&&/gate|leave|open/i.test(text))return n.trust>=65?"You have earned it. Go, before dark. [OPEN_GATE]":"Gate stays shut. Earn my trust first.";
- if(/please|thank|honest|help|sorry/i.test(text))return "Kind words. I notice that, traveller.";
+ if(key==="gord"&&/gate|leave|open/i.test(text))return n.trust>=S.need?"You have earned it. Go, before dark. [OPEN_GATE]":"Gate stays shut. Earn my trust first.";
+ if(/thank|honest|sorry|grateful|guarding us/i.test(text))return "Kind words. I notice that, traveller.";
  return {mara:"Hmm! Tell me more, I do love a story.",gord:"Keep it short. Night is coming.",hana:"I am listening, traveller."}[key]+(heard?" Though I have heard things about you…":"");
 }
 async function askModel(key,text){
  const n=S.npc[key],t0=performance.now();
- const heard=S.rumours.length?(" Rumours you heard: "+S.rumours.join(" | ")):" No rumours yet.";
- const sys=`You are ${n.name}, ${n.role}, in a tiny village game. ${n.facts} Trust ${n.trust}/100, mood ${n.mood}/100. Traveller coins ${S.coins}, apples ${S.apples}, tea ${S.inv.tea}, herbs ${S.inv.herbs}, letter ${S.inv.letter}. Trust needed for gate ${S.need}. Gate ${S.gateOpen?"open":"closed"}. Minutes to night ${Math.ceil(S.timeLeft/60)}.${heard} Reply in character in 1-3 short sentences. End with [SELL] if you sell an apple, [HEAL] if you serve tea, [OPEN_GATE] if you open the gate, [REFUSE] if you refuse. Never mention being an AI.`;
+ const hist=S.history[key].length?(" Recent talk: "+S.history[key].join(" | ")):"";const heard=S.rumours.length?(" Rumours you heard: "+S.rumours.join(" | ")):" No rumours yet.";
+ const sys=`You are ${n.name}, ${n.role}, in a tiny village game. ${n.facts} Trust ${n.trust}/100, mood ${n.mood}/100. Traveller coins ${S.coins}, apples ${S.apples}, tea ${S.inv.tea}, herbs ${S.inv.herbs}, letter ${S.inv.letter}. Trust needed for gate ${S.need}. Gate ${S.gateOpen?"open":"closed"}. Minutes to night ${Math.ceil(S.timeLeft/60)}.${heard}${hist} Reply in character in 1-3 short sentences. End with [SELL] if you sell an apple, [HEAL] if you serve tea, [OPEN_GATE] if you open the gate, [REFUSE] if you refuse. Never mention being an AI.`;
  const msgs=[{role:"system",content:sys},{role:"user",content:text}];
  // Build prompt manually: model card warns some Transformers.js versions ignore enable_thinking.
  const prompt="<|startoftext|><|im_start|>system\n"+sys+"<|im_end|>\n<|im_start|>user\n"+text+"<|im_end|>\n<|im_start|>assistant\n"+(S.think?"":"<think>\n\n</think>\n\n");
- const out=await workerGenerate(prompt,S.think,partial=>{const clean=partial.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/\[(SELL|HEAL|OPEN_GATE|REFUSE)\]/gi,"").trim();if(clean)typeText(clean)});
+ const out=await workerGenerate(prompt,S.think,partial=>{const clean=partial.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/\[(SELL|HEAL|OPEN_GATE|REFUSE)\]/gi,"").trim();if(clean&&S.talking===key){clearInterval(typeTimer);typeFull=clean;$("#dlgText").textContent=clean+" ▌"}});
  floater(n.x,n.y-185,((performance.now()-t0)/1000).toFixed(1)+"s · local worker","#54432f");
  return out.replace(/<think>[\s\S]*?<\/think>/g,"").trim()||"…";
 }
 async function say(text){
- if(busy||!S.talking)return;const key=S.talking,n=S.npc[key];
- busy=true;renderChips(key);$("#sayBtn").disabled=true;
+ if(busy||!S.talking||S.over)return;const key=S.talking,n=S.npc[key],run=S.runId;
+ busy=true;renderChips(key);$("#sayBtn").disabled=true;$("#chatInput").disabled=true;
  typeText("…");n.bubble="💭";n.bubbleT=2;
  try{
   let reply;
   if(S.brain==="minico"&&modelReady)reply=await askModel(key,text);
   else{await new Promise(r=>setTimeout(r,S.think?850:380));reply=demoReply(key,text)}
+  if(run!==S.runId||S.over)return;
   const isSecret=/secret|stole|steal/i.test(text);
-  if(/please|thank|honest|help|sorry/i.test(text)&&!isSecret)trust(key,4);
-  if(isSecret)trust(key,6);
+  if(/thank|honest|sorry|grateful|guarding us/i.test(text)&&!isSecret){const c=S.kindCount[key]||0;S.kindCount[key]=c+1;trust(key,[4,2,1][c]||0)}
+  if(isSecret&&!S.secretTold[key]){S.secretTold[key]=true;trust(key,6)}
   reply=applyAction(reply,key,text);
-  typeText(reply);blip(620,.08);
-  if(isSecret)setTimeout(()=>spreadRumour(text,key),700);
- }catch(e){console.error(e);typeText("My head hurts… ("+e.message+") Try again.")}
- busy=false;$("#sayBtn").disabled=false;renderChips(key);$("#hearts").textContent=hearts(n);updateHUD();
+  S.history[key].push("Traveller: "+text,"You: "+reply);S.history[key]=S.history[key].slice(-6);
+  if(S.talking===key)typeText(reply);blip(620,.08);
+  if(isSecret)setTimeout(()=>{if(run===S.runId&&!S.over)spreadRumour(text,key)},700);
+ }catch(e){console.error(e);if(run===S.runId&&S.talking===key)typeText("My head hurts… ("+e.message+") Try again.")}
+ busy=false;$("#sayBtn").disabled=false;$("#chatInput").disabled=false;if(run===S.runId&&S.talking===key){renderChips(key);$("#hearts").textContent=hearts(n)}updateHUD();
 }
 // ---------- start / end ----------
 function startGame(brain){S.brain=brain;S.started=true;$("#titleOverlay").classList.add("hidden");updateHUD();
@@ -841,7 +846,7 @@ $("#cancelLoadBtn").onclick=()=>{loadCancelled=true;
  for(const[id,p]of workerPending){clearTimeout(p.timer);p.reject(new Error("cancelled"))}workerPending.clear();
  modelReady=false;$("#cancelLoadBtn").hidden=true;$("#prog").hidden=true;$("#loadBtn").disabled=false;$("#demoBtn").disabled=false;
  $("#loadStatus").textContent="Download cancelled. Playing labelled demo brain.";startRender();startGame("demo")};
-async function loadModel(){loadCancelled=false;$("#cancelLoadBtn").hidden=false;
+async function loadModel(){let adapter=null;try{adapter=navigator.gpu&&await navigator.gpu.requestAdapter()}catch(e){}if(!adapter){$("#loadStatus").textContent="❌ WebGPU not available in this browser. Use Chrome/Edge with WebGPU for real Minico, or scripted demo.";return}loadCancelled=false;$("#cancelLoadBtn").hidden=false;
  const btn=$("#loadBtn");btn.disabled=true;$("#demoBtn").disabled=true;$("#prog").hidden=false;$("#prog").value=0;
  stopRender(); // free main thread/GPU presentation while worker downloads, compiles, warms up
  $("#loadStatus").textContent="Starting Minico worker… game rendering paused so the tab stays responsive.";
@@ -874,7 +879,7 @@ function endGame(won){if(S.over)return;S.over=true;S.won=won;closeDialogue();
   ?`Through the gate with ${Math.ceil(S.timeLeft)} seconds to spare. Gord trusted you at ${S.npc.gord.trust}/100, rumours heard: ${S.rumours.length}. Three villagers, one tiny ${S.brain==="minico"?"Minico M1.1":"demo"} brain.`
   :"The gate is still shut and the village sleeps. Buy Mara's apple, gift it to Gord, be kind, and mind what secrets you tell.";
  $("#endOverlay").classList.remove("hidden");if(won){burst(S.player.x,S.player.y-90,"🎉",24);blip(880,.3)}}
-function restart(){const brain=S.brain,think=S.think,sound=S.sound,music=S.music;S=freshState();S.think=think;S.sound=sound;S.music=music;syncSettingButtons();$("#pauseOverlay").classList.add("hidden");$("#pauseBtn").textContent="⏸";
+function restart(){busy=false;const brain=S.brain,think=S.think,sound=S.sound,music=S.music;const oldRun=S.runId;S=freshState();S.runId=oldRun+1;S.think=think;S.sound=sound;S.music=music;syncSettingButtons();$("#pauseOverlay").classList.add("hidden");$("#pauseBtn").textContent="⏸";
  particles.length=rumourFx.length=floaters.length=0;closeDialogue();
  $("#endOverlay").classList.add("hidden");
  if(brain==="minico"||brain==="demo")startGame(brain);else $("#titleOverlay").classList.remove("hidden");
@@ -887,7 +892,7 @@ function playMusic(){clearInterval(musicTimer);if(!S.music)return;const notes=[3
  const tick=()=>{if(!S.music)return;const old=S.sound;S.sound=true;blip(notes[noteI++%notes.length],.55);S.sound=old};tick();musicTimer=setInterval(tick,620)}
 function syncSettingButtons(){$("#soundBtn").textContent=S.sound?"🔊":"🔇";$("#musicBtn").textContent=S.music?"🎶":"🎵";
  $("#pauseSoundBtn").textContent=S.sound?"🔊 Sound on":"🔇 Sound off";$("#pauseMusicBtn").textContent=S.music?"🎶 Music on":"🎵 Music off";
- $("#pauseSoundBtn").classList.toggle("on",S.sound);$("#pauseMusicBtn").classList.toggle("on",S.music)}
+ $("#soundBtn").setAttribute("aria-pressed",S.sound);$("#musicBtn").setAttribute("aria-pressed",S.music);$("#thinkBtn").setAttribute("aria-pressed",S.think);$("#pauseSoundBtn").classList.toggle("on",S.sound);$("#pauseMusicBtn").classList.toggle("on",S.music)}
 function toggleSound(){S.sound=!S.sound;syncSettingButtons();blip(760,.12)}
 function toggleMusic(){S.music=!S.music;syncSettingButtons();playMusic();if(S.music)toast("🎶 Village music on")}
 $("#soundBtn").onclick=toggleSound;$("#pauseSoundBtn").onclick=toggleSound;
@@ -895,7 +900,7 @@ $("#musicBtn").onclick=toggleMusic;$("#pauseMusicBtn").onclick=toggleMusic;
 for(const b of document.querySelectorAll("#diffSeg button")){b.classList.toggle("on",b.dataset.diff===chosenDiff);
  b.onclick=()=>{chosenDiff=b.dataset.diff;localStorage.setItem("mv-diff",chosenDiff);
   for(const x of document.querySelectorAll("#diffSeg button"))x.classList.toggle("on",x===b);
-  const keepBrain=S.brain;S=freshState();S.brain=keepBrain;showBest();updateHUD();toast(DIFFS[chosenDiff].label+": "+Math.floor(DIFFS[chosenDiff].time/60)+" min, Gord needs "+DIFFS[chosenDiff].need+" trust")}}
+  const keepBrain=S.brain,kt=S.think,ks=S.sound,km=S.music;S=freshState();S.brain=keepBrain;S.think=kt;S.sound=ks;S.music=km;syncSettingButtons();showBest();updateHUD();toast(DIFFS[chosenDiff].label+": "+Math.floor(DIFFS[chosenDiff].time/60)+" min, Gord needs "+DIFFS[chosenDiff].need+" trust")}}
 function showBest(){const b=+localStorage.getItem("mv-best-"+chosenDiff)||0;$("#bestLine").textContent=b?"⭐ Best escape on "+DIFFS[chosenDiff].label+": "+b+" seconds":"No escape yet on "+DIFFS[chosenDiff].label+". Be the first."}
 showBest();syncSettingButtons();updateHUD();
 // screenshot / playtest hooks: ?demo=1&scene=dialogue|rumour|gate|night
@@ -910,6 +915,9 @@ if(q.get("demo")){startGame("demo");
  if(scene==="gate"){S.player.x=800;S.player.y=330;S.cam.x=800;S.cam.y=300;S.gateOpen=true;S.gate=1;S.npc.gord.trust=80}
  if(scene==="night"){S.timeLeft=25;S.player.x=800;S.player.y=470;S.cam.x=800;S.cam.y=440}
  if(scene==="errand"){S.player.x=620;S.player.y=520;S.cam.x=700;S.cam.y=470;S.inv.letter=1;S.inv.herbs=1;S.inv.tea=1;S.apples=1;updateHUD()}
+ if(scene==="gord"){S.player.x=760;S.player.y=320;S.cam.x=760;S.cam.y=330;S.apples=1;S.inv.herbs=1;S.inv.tea=1;openDialogue("gord")}
+ if(scene==="hana"){S.player.x=1190;S.player.y=470;S.cam.x=1220;S.cam.y=440;S.inv.letter=1;openDialogue("hana")}
+ if(scene==="lose"){S.timeLeft=.2}
  if(scene==="walk"){S.player.x=800;S.player.y=640;S.cam.x=800;S.cam.y=560;S.player.moving=true;S.player.walk=2.2;S.player.dir="up"}
 }
 </script></body></html>

@@ -15,8 +15,9 @@ travel between villagers and trust falls.
 - Thinking toggle switches Minico M1.1 reasoning on/off
 
 ## How the model is used
-`Mincofficial/Minico-M1.1-ONNX` q4 via Transformers.js, WebGPU preferred,
-WASM fallback. Each villager reply is generated locally from that villager's
+`Mincofficial/Minico-M1.1-ONNX` q8 via Transformers.js 4.3.1 in a Web
+Worker, WebGPU required (WASM q4 cannot create a GatherBlockQuantized
+session). Each villager reply is generated locally from that villager's
 facts, mood, trust and rumours heard. Action tags ([SELL], [HEAL],
 [OPEN_GATE], [REFUSE]) are parsed and validated by game rules before any
 state changes, so the model cannot cheat the quest. A clearly labelled
@@ -42,10 +43,11 @@ copy-to-share. Rumours have teeth: trust falls and Mara raises apple prices.
 
 ## Model loading (judges)
 Use the big "Play with real Minico M1.1" button. Loader: Transformers.js
-4.3.1 (3.x throws Unsupported model type: lfm2; official Minico demo uses 4.3.1 q8 WebGPU) with CDN fallbacks, browser cache on, `dtype:"q4"`
-(`onnx/model_q4.onnx` + 293,629,952-byte external data), WebGPU if an adapter
-exists with automatic WASM retry, aggregate MB progress, cancel button, and a
-one-token warmup generation before play starts so a broken session fails on
-the title screen, not mid-dialogue. Prompt is built manually in the exact
+4.3.1 (3.x throws Unsupported model type: lfm2; official Minico demo uses
+4.3.1 q8 WebGPU) with CDN fallbacks, browser cache on, q8 WebGPU only in a
+Web Worker with game rendering paused during download/compile/warmup,
+aggregate MB progress, cancel button, no-progress timeout, and a one-token
+warmup before play starts. Verified live: model loads, Mara replies locally.
+Villagers remember recent talk per character. Prompt is built manually in the exact
 M1.1 chat format (empty think block when thinking is off) because the model
 card warns some Transformers.js versions ignore `enable_thinking`.
