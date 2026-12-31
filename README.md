@@ -32,3 +32,20 @@ and stretch, talk input buffering, foreground parallax layer, pause when the
 tab is hidden, adaptive resolution on slow devices, particle pooling, HUD
 update caching, PWA meta, minimap, quest step tracker, pause/help overlay,
 reduced-motion support and 44px touch targets.
+
+## More ways to win
+Apple gift, Mara's letter errand to Hana, pond herbs for Gord's knee, tea
+gift, or kind words. Inventory bar, NPCs wander their homes, birds and
+butterflies by day, fireflies at dusk, difficulty (Cozy/Normal/Hard), sound
+and music settings, best escape time saved locally, ending score card with
+copy-to-share. Rumours have teeth: trust falls and Mara raises apple prices.
+
+## Model loading (judges)
+Use the big "Play with real Minico M1.1" button. Loader: Transformers.js
+4.3.1 (3.x throws Unsupported model type: lfm2; official Minico demo uses 4.3.1 q8 WebGPU) with CDN fallbacks, browser cache on, `dtype:"q4"`
+(`onnx/model_q4.onnx` + 293,629,952-byte external data), WebGPU if an adapter
+exists with automatic WASM retry, aggregate MB progress, cancel button, and a
+one-token warmup generation before play starts so a broken session fails on
+the title screen, not mid-dialogue. Prompt is built manually in the exact
+M1.1 chat format (empty think block when thinking is off) because the model
+card warns some Transformers.js versions ignore `enable_thinking`.
