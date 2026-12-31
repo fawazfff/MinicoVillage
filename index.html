@@ -781,7 +781,7 @@ async function loadModel(){loadCancelled=false;$("#cancelLoadBtn").hidden=false;
   let wantGPU=false;
   try{wantGPU=!!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
   // Official Minico demo: transformers 4.3.1, dtype q8, device webgpu (lfm2 unsupported in 3.x).
-  const attempts=wantGPU?[["q4","webgpu"],["q8","webgpu"],["q4","wasm"]]:[["q4","wasm"],["q8","wasm"]];
+  const attempts=wantGPU?[["q8","webgpu"]]:[["q4","wasm"]];
   let lastErr=null;
   for(const[dtype,device]of attempts){deviceUsed=device+" "+dtype;
    try{$("#loadStatus").textContent="Loading Minico M1.1 "+dtype+" on "+device+"…";
