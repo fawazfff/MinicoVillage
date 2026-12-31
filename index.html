@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minico Village — one tiny brain, three villagers</title>
+<meta name="description" content="Tell one villager a secret. Watch the whole village react. Minico M1.1 runs entirely in your browser.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#f3ead8;color:#2b2118}
+header{padding:18px 16px 8px;text-align:center}h1{margin:0;font-size:34px;letter-spacing:.5px}.sub{font-style:italic;color:#6b5844;margin:6px}
+main{max-width:980px;margin:auto;padding:12px;display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+.card{background:#fffaf0;border:2px solid #2b2118;border-radius:14px;padding:14px;box-shadow:4px 4px 0 #2b2118}
+canvas{width:100%;height:auto;display:block;background:#b7d69a;border-radius:10px;border:1px solid #2b2118}
+button{font:inherit;background:#2b2118;color:#fffaf0;border:0;border-radius:999px;padding:10px 16px;cursor:pointer}button:disabled{opacity:.45}
+button.alt{background:#fffaf0;color:#2b2118;border:2px solid #2b2118}
+.villagers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.v{border:2px solid #2b2118;border-radius:10px;padding:8px;background:#fff;cursor:pointer;text-align:center}.v.sel{background:#ffe08a}
+.mood{font-size:13px;color:#6b5844}.bar{height:8px;background:#e5d9c3;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#c2410c}
+#log{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.msg{padding:9px 11px;border-radius:12px;max-width:92%;line-height:1.35}.you{align-self:flex-end;background:#2b2118;color:#fff}.npc{align-self:flex-start;background:#efe3cb}.sys{align-self:center;background:#ffe08a;font-size:14px;text-align:center}
+form{display:flex;gap:8px;margin-top:10px}input{flex:1;font:inherit;padding:11px;border:2px solid #2b2118;border-radius:999px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chip{font-size:14px;padding:7px 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#status{font-size:14px;color:#6b5844}progress{width:100%}
+.switch{display:flex;gap:8px;align-items:center}.pill{border:2px solid #2b2118;border-radius:999px;padding:4px 10px;background:#fff}
+footer{text-align:center;padding:16px;color:#6b5844;font-size:14px}
+</style></head><body>
+<header><h1>🏡 Minico Village</h1><p class="sub">Tell one villager a secret. Watch the whole village react.</p>
+<p class="sub">One tiny brain — Minico M1.1 (350M) — shared by three villagers, running in your browser. No server, no API key.</p></header>
+<main>
+<section class="card">
+<canvas id="scene" width="640" height="420" aria-label="Isometric village with merchant stall, gate and healer hut"></canvas>
+<div class="villagers" id="villagers"></div>
+<div class="row"><span class="pill" id="gatePill">Gate: closed</span><span class="pill" id="coinPill">Coins: 12</span><span class="pill" id="rumourPill">Rumours: 0</span></div>
+<div class="chips">
+<button class="chip alt" data-say="I stole apples from the orchard last night. Please keep it secret.">🤫 Tell a secret</button>
+<button class="chip alt" data-say="Can I buy an apple? I have coins.">🍎 Buy an apple</button>
+<button class="chip alt" data-say="Please open the gate for me, I need to leave before dark.">🚪 Ask for the gate</button>
+<button class="chip alt" data-say="I feel sick and tired. Can you help me?">🌿 Ask for healing</button>
+<button class="chip alt" data-say="What have you heard about me?">👂 What have you heard?</button>
+</div>
+</section>
+<section class="card">
+<div class="row"><strong id="brainTitle">Brain: not loaded</strong>
+<label class="switch">Thinking <input type="checkbox" id="think"> <span id="thinkLabel">off (quick)</span></label></div>
+<p id="status">Load Minico M1.1 q4 (about 294 MB, cached after first load). WebGPU if available, WASM otherwise. Or play the labelled demo brain to see the village mechanics instantly.</p>
+<progress id="prog" value="0" max="100" hidden></progress>
+<div class="row"><button id="loadBtn">Load Minico brain</button><button id="demoBtn" class="alt">Play demo brain</button><button id="resetBtn" class="alt">Reset village</button></div>
+<hr>
+<div id="log" aria-live="polite"></div>
+<form id="chat"><input id="text" placeholder="Talk to the selected villager…" autocomplete="off"><button id="send">Say it</button></form>
+<p id="stats" class="mood"></p>
+</section>
+</main>
+<footer>Built for the Minico Hackathon. Model: Mincofficial/Minico-M1.1-ONNX under LFM Open License v1.0. Your words never leave this tab once the model is loaded.</footer>
+<script type="module">
+const $=s=>document.querySelector(s);
+const V={
+ merchant:{name:"Mara the Merchant",emoji:"🧺",x:150,y:250,color:"#c2410c",facts:"You sell apples for 3 coins. You love gossip. You keep secrets badly.",mood:60,trust:50},
+ guard:{name:"Gord the Guard",emoji:"🛡️",x:330,y:190,color:"#31572c",facts:"You guard the village gate. You open it only for people you trust (trust 65+) or with a good reason. You hate thieves.",mood:50,trust:45},
+ healer:{name:"Hana the Healer",emoji:"🌿",x:500,y:260,color:"#6d597a",facts:"You heal tired travellers with herb tea for 2 coins. You are kind and you listen.",mood:70,trust:55}};
+let S=JSON.parse(localStorage.getItem("minicoVillage")||"null")||{sel:"merchant",coins:12,gate:false,rumours:[],v:JSON.parse(JSON.stringify(V)),demo:false};
+let pipe=null,tokenizer=null,model=null,busy=false;
+function save(){localStorage.setItem("minicoVillage",JSON.stringify(S))}
+function log(t,cls="npc"){const d=document.createElement("div");d.className="msg "+cls;d.textContent=t;$("#log").append(d);$("#log").scrollTop=1e9}
+function render(){
+ $("#villagers").innerHTML=Object.entries(S.v).map(([k,v])=>`<div class="v ${S.sel===k?'sel':''}" data-k="${k}" role="button" tabindex="0"><div style="font-size:28px">${v.emoji}</div><b>${v.name}</b><div class="mood">mood ${v.mood} · trust ${v.trust}</div><div class="bar"><i style="width:${v.trust}%"></i></div></div>`).join("");
+ document.querySelectorAll(".v").forEach(e=>e.onclick=()=>{S.sel=e.dataset.k;save();render();log(`You walk to ${S.v[S.sel].name}.`,"sys")});
+ $("#gatePill").textContent="Gate: "+(S.gate?"open 🎉":"closed");$("#coinPill").textContent="Coins: "+S.coins;$("#rumourPill").textContent="Rumours: "+S.rumours.length;
+ draw();
+}
+function draw(){const c=$("#scene"),x=c.getContext("2d");x.clearRect(0,0,640,420);
+ // iso ground tiles
+ for(let i=0;i<8;i++)for(let j=0;j<6;j++){x.fillStyle=(i+j)%2?"#a9cc8b":"#b7d69a";x.beginPath();const cx=70+i*72,cy=70+j*52;x.moveTo(cx,cy-24);x.lineTo(cx+36,cy);x.lineTo(cx,cy+24);x.lineTo(cx-36,cy);x.fill()}
+ const house=(hx,hy,col,label)=>{x.fillStyle="#fffaf0";x.fillRect(hx-42,hy-38,84,58);x.fillStyle=col;x.beginPath();x.moveTo(hx-52,hy-38);x.lineTo(hx,hy-78);x.lineTo(hx+52,hy-38);x.fill();x.fillStyle="#2b2118";x.font="15px Georgia";x.textAlign="center";x.fillText(label,hx,hy+38)};
+ house(150,230,"#c2410c","Mara's stall");house(500,240,"#6d597a","Hana's hut");
+ // gate
+ x.fillStyle="#8a5a33";x.fillRect(292,120,16,110);x.fillRect(356,120,16,110);
+ x.save();x.translate(308,175);x.rotate(S.gate?-0.9:0);x.fillStyle="#a9713f";x.fillRect(0,-48,48,96);x.restore();
+ x.fillStyle="#2b2118";x.font="15px Georgia";x.textAlign="center";x.fillText(S.gate?"gate open":"gate closed",332,255);
+ Object.entries(S.v).forEach(([k,v])=>{x.font="34px serif";x.fillText(v.emoji,v.x,v.y+58);if(S.sel===k){x.strokeStyle="#c2410c";x.lineWidth=3;x.beginPath();x.arc(v.x,v.y+44,28,0,7);x.stroke()}});
+ if(S.rumours.length){x.font="22px serif";x.fillText("💬",250,150);x.fillText("💬",420,170)}
+}
+$("#think").onchange=e=>$("#thinkLabel").textContent=e.target.checked?"on (deep)":"off (quick)";
+$("#resetBtn").onclick=()=>{localStorage.removeItem("minicoVillage");location.reload()};
+document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{$("#text").value=b.dataset.say;$("#chat").requestSubmit()});
+
+async function loadModel(){
+ $("#loadBtn").disabled=true;$("#prog").hidden=false;$("#status").textContent="Downloading Minico M1.1 q4 from Hugging Face…";
+ try{
+  const T=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2");
+  const id="Mincofficial/Minico-M1.1-ONNX";
+  tokenizer=await T.AutoTokenizer.from_pretrained(id);
+  const device=navigator.gpu?"webgpu":"wasm";
+  model=await T.AutoModelForCausalLM.from_pretrained(id,{dtype:"q4",device,
+    progress_callback:p=>{if(p.progress){$("#prog").value=p.progress;$("#status").textContent=`Loading ${p.file||"model"} ${Math.round(p.progress)}%`}}});
+  window.__TextStreamer=T.TextStreamer;S.demo=false;save();
+  $("#brainTitle").textContent="Brain: Minico M1.1 ("+device+")";$("#status").textContent="Minico is awake in your browser. Talk to a villager. Turn Wi-Fi off if you like, it still works.";
+  log("🧠 Minico M1.1 loaded. The village is thinking locally now.","sys");
+ }catch(e){console.error(e);$("#status").textContent="Model failed to load ("+e.message+"). You can retry, or play the clearly labelled demo brain.";$("#loadBtn").disabled=false}
+ $("#prog").hidden=true;
+}
+$("#loadBtn").onclick=loadModel;
+$("#demoBtn").onclick=()=>{S.demo=true;save();$("#brainTitle").textContent="Brain: DEMO (scripted, not Minico)";$("#status").textContent="Demo brain only shows village mechanics. Load Minico for the real entry experience.";log("Demo brain on. This is scripted, not Minico.","sys")};
+
+function spreadRumour(text,from){
+ if(!/secret|stole|steal|apple/i.test(text))return;
+ const r="A traveller confessed: "+text.slice(0,90);
+ if(S.rumours.includes(r))return;S.rumours.push(r);
+ Object.entries(S.v).forEach(([k,v])=>{if(k!==from){v.trust=Math.max(0,v.trust-12);v.mood=Math.max(0,v.mood-8)}});
+ setTimeout(()=>log("💬 Rumour spreads through the village… trust falls.","sys"),600);
+}
+function applyAction(reply,key){
+ const v=S.v[key];
+ if(/\[SELL\]/i.test(reply)&&S.coins>=3){S.coins-=3;v.trust=Math.min(100,v.trust+6);log("🍎 Mara sells you an apple. -3 coins.","sys")}
+ if(/\[HEAL\]/i.test(reply)&&S.coins>=2){S.coins-=2;v.trust=Math.min(100,v.trust+8);log("🌿 Hana gives you herb tea. You feel better. -2 coins.","sys")}
+ if(/\[OPEN_GATE\]/i.test(reply)){if(S.v.guard.trust>=60||key==="guard"){S.gate=true;log("🚪 The gate creaks open. You can leave the village!","sys")}else log("🚪 Gord shakes his head. Trust too low.","sys")}
+ if(/\[REFUSE\]/i.test(reply))log("🙅 Refused.","sys");
+ return reply.replace(/\[(SELL|HEAL|OPEN_GATE|REFUSE)\]/gi,"").trim();
+}
+function demoReply(key,text){
+ const v=S.v[key];const heard=S.rumours.length?" I heard a rumour about you, traveller.":"";
+ if(/buy|apple/i.test(text)&&key==="merchant")return "Fresh apples, 3 coins. Deal? [SELL]"+heard;
+ if(/gate|leave/i.test(text)&&key==="guard")return (v.trust>=60?"You seem honest. Go on then. [OPEN_GATE]":"Not yet. Earn my trust first. [REFUSE]")+heard;
+ if(/sick|heal|tired/i.test(text)&&key==="healer")return "Sit, drink this herb tea. [HEAL]"+heard;
+ if(/secret|stole/i.test(text))return "Oh my. I will keep that between us… probably."+heard;
+ if(/heard/i.test(text))return S.rumours.length?("People say: "+S.rumours[S.rumours.length-1]):"Nothing yet. Village is quiet.";
+ return "Hmm, tell me more, traveller."+heard;
+}
+async function ask(key,text){
+ const v=S.v[key];const think=$("#think").checked;const t0=performance.now();
+ if(S.demo||!model){await new Promise(r=>setTimeout(r,think?900:350));return demoReply(key,text)}
+ const heard=S.rumours.length?(" Rumours you heard: "+S.rumours.join(" | ")):" No rumours yet.";
+ const sys=`You are ${v.name} in a tiny village. ${v.facts} Mood ${v.mood}/100 trust ${v.trust}/100. Traveller coins ${S.coins}. Gate ${S.gate?"open":"closed"}.${heard} Reply in character, 1-3 short sentences. If you sell an apple end with [SELL]. If you heal end with [HEAL]. If you open gate end with [OPEN_GATE]. If you refuse end with [REFUSE]. Never mention being an AI model.`;
+ const msgs=[{role:"system",content:sys},{role:"user",content:text}];
+ let inputs;
+ try{inputs=tokenizer.apply_chat_template(msgs,{add_generation_prompt:true,return_dict:true,enable_thinking:think})}
+ catch(e){inputs=tokenizer.apply_chat_template(msgs,{add_generation_prompt:true,return_dict:true})}
+ let out="";
+ const streamer=new window.__TextStreamer(tokenizer,{skip_prompt:true,callback_function:t=>{out+=t}});
+ await model.generate({...inputs,max_new_tokens:think?220:110,do_sample:true,temperature:0.7,top_k:50,repetition_penalty:1.05,streamer});
+ $("#stats").textContent=`Last reply: ${((performance.now()-t0)/1000).toFixed(1)}s · thinking ${think?"on":"off"} · generated locally`;
+ return out.replace(/<think>[\s\S]*?<\/think>/g,"").trim()||"…";
+}
+$("#chat").onsubmit=async e=>{e.preventDefault();if(busy)return;const text=$("#text").value.trim();if(!text)return;
+ if(!model&&!S.demo){log("Load the Minico brain first, or tap Play demo brain.","sys");return}
+ busy=true;$("#send").disabled=true;$("#text").value="";log("You → "+S.v[S.sel].name+": "+text,"you");
+ try{let r=await ask(S.sel,text);r=applyAction(r,S.sel);log(S.v[S.sel].emoji+" "+r);spreadRumour(text,S.sel);
+  // trust nudges
+  if(/please|thank|honest|help/i.test(text))S.v[S.sel].trust=Math.min(100,S.v[S.sel].trust+5);
+ }catch(err){log("Brain hiccup: "+err.message,"sys")}
+ save();render();busy=false;$("#send").disabled=false};
+render();
+log("Welcome to Minico Village. Load the brain, pick Mara, and tell her a secret.","sys");
+if(S.demo)$("#demoBtn").click();
+</script></body></html>
