@@ -23,3 +23,12 @@ state changes, so the model cannot cheat the quest. A clearly labelled
 scripted demo brain is only a fallback to learn the village.
 
 Built for the Minico Hackathon. Model under LFM Open License v1.0.
+
+## Game feel and web polish
+
+Built with the sickn33/2d-games and sickn33/web-games skills: fixed-timestep
+simulation, camera look-ahead with frame-rate independent smoothing, squash
+and stretch, talk input buffering, foreground parallax layer, pause when the
+tab is hidden, adaptive resolution on slow devices, particle pooling, HUD
+update caching, PWA meta, minimap, quest step tracker, pause/help overlay,
+reduced-motion support and 44px touch targets.
