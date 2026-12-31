@@ -130,7 +130,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #f4d35e;outline-offse
   <div class="seg" id="diffSeg" aria-label="Difficulty"><button data-diff="cozy">🌿 Cozy</button><button data-diff="normal" class="on">☀️ Normal</button><button data-diff="hard">🌙 Hard</button></div>
   <p id="bestLine"></p>
   <div class="btnrow">
-    <button class="bigbtn" id="loadBtn" style="font-size:19px;padding:16px 28px">🧠 Play with real Minico M1.1 · 294 MB</button>
+    <button class="bigbtn" id="loadBtn" style="font-size:19px;padding:16px 28px">🧠 Play with real Minico M1.1 · q8 WebGPU</button>
     <button class="bigbtn alt" id="demoBtn" style="font-size:13px;padding:9px 16px;opacity:.85">No download: scripted demo only</button>
   </div>
   <p id="loadStatus">Judges: use the real Minico button. It downloads once from Hugging Face, caches in your browser, then villagers think locally with no server. Demo is only a scripted fallback.</p>
@@ -169,7 +169,7 @@ function freshState(){const d=DIFFS[chosenDiff];return{started:false,demo:false,
  rumours:[],talking:null,over:false,won:false,shake:0,objective:0,paused:false,squash:0,stepAcc:0}}
 S=freshState();
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let model=null,tokenizer=null,TextStreamer=null,busy=false;
+let modelWorker=null,modelReady=false,modelDevice="",busy=false;
 const particles=[],particlePool=[],rumourFx=[],floaters=[];
 function spawnParticle(o){const p=particlePool.pop()||{};Object.assign(p,{vx:0,vy:0,life:1,emoji:"",size:14,dust:false},o);particles.push(p)}
 const trees=[[140,220],[240,640],[520,240],[560,760],[1040,250],[1420,240],[1460,640],[1080,820],[420,860],[180,860],[620,560],[980,560],[1340,820],[90,470],[1510,470]].map(([x,y],i)=>({x,y,s:.85+((i*37)%40)/100}));
@@ -578,9 +578,11 @@ function drawMinimap(t){
  mmx.fillStyle="#277da1";mmx.beginPath();mmx.arc(S.player.x*sx,S.player.y*sy,pulse,0,7);mmx.fill();
  mmx.strokeStyle="#fff";mmx.lineWidth=3;mmx.stroke();
 }
-let last=performance.now(),acc=0,fpsAcc=0,fpsN=0,quality=1;
+let last=performance.now(),acc=0,fpsAcc=0,fpsN=0,quality=1,rafId=0,renderOn=false;
+function startRender(){if(renderOn)return;renderOn=true;last=performance.now();acc=0;rafId=requestAnimationFrame(frame)}
+function stopRender(){renderOn=false;cancelAnimationFrame(rafId)}
 function frame(now){
- requestAnimationFrame(frame);
+ if(!renderOn)return;rafId=requestAnimationFrame(frame);
  let dt=Math.min(.1,(now-last)/1000);last=now;
  // adaptive quality: drop DPR if the device struggles (web-games optimization)
  fpsAcc+=dt;fpsN++;
@@ -593,7 +595,7 @@ function frame(now){
  if(n===5)acc=0;
  render(now/1000);drawMinimap(now/1000);
 }
-requestAnimationFrame(frame);
+startRender();
 // pause when tab hidden: night must not fall while away (web-games)
 let autoPaused=false;
 document.addEventListener("visibilitychange",()=>{
@@ -731,10 +733,8 @@ async function askModel(key,text){
  const msgs=[{role:"system",content:sys},{role:"user",content:text}];
  // Build prompt manually: model card warns some Transformers.js versions ignore enable_thinking.
  const prompt="<|startoftext|><|im_start|>system\n"+sys+"<|im_end|>\n<|im_start|>user\n"+text+"<|im_end|>\n<|im_start|>assistant\n"+(S.think?"":"<think>\n\n</think>\n\n");
- const inputs=tokenizer(prompt,{return_dict:true,add_special_tokens:false});
- let out="";const streamer=new TextStreamer(tokenizer,{skip_prompt:true,callback_function:t=>{out+=t}});
- await model.generate({...inputs,max_new_tokens:S.think?180:90,do_sample:true,temperature:.3,top_k:50,repetition_penalty:1.05,streamer});
- floater(n.x,n.y-185,((performance.now()-t0)/1000).toFixed(1)+"s · local","#54432f");
+ const out=await workerGenerate(prompt,S.think,partial=>{const clean=partial.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/\[(SELL|HEAL|OPEN_GATE|REFUSE)\]/gi,"").trim();if(clean)typeText(clean)});
+ floater(n.x,n.y-185,((performance.now()-t0)/1000).toFixed(1)+"s · local worker","#54432f");
  return out.replace(/<think>[\s\S]*?<\/think>/g,"").trim()||"…";
 }
 async function say(text){
@@ -743,7 +743,7 @@ async function say(text){
  typeText("…");n.bubble="💭";n.bubbleT=2;
  try{
   let reply;
-  if(S.brain==="minico"&&model)reply=await askModel(key,text);
+  if(S.brain==="minico"&&modelReady)reply=await askModel(key,text);
   else{await new Promise(r=>setTimeout(r,S.think?850:380));reply=demoReply(key,text)}
   const isSecret=/secret|stole|steal/i.test(text);
   if(/please|thank|honest|help|sorry/i.test(text)&&!isSecret)trust(key,4);
@@ -760,44 +760,104 @@ function startGame(brain){S.brain=brain;S.started=true;$("#titleOverlay").classL
  setTimeout(()=>{if(S.started&&!S.over)toast("Tip: tap a villager and you walk over automatically")},3500);
  setTimeout(()=>{if(S.started&&!S.over&&S.objective===0)toast("Tip: Mara sells apples and has an errand")},9000)}
 $("#demoBtn").onclick=()=>startGame("demo");
-let loadCancelled=false;
-$("#cancelLoadBtn").onclick=()=>{loadCancelled=true;$("#cancelLoadBtn").hidden=true;$("#prog").hidden=true;$("#loadBtn").disabled=false;$("#loadStatus").textContent="Download cancelled. Playing labelled demo brain.";startGame("demo")};
-async function loadModel(){loadCancelled=false;$("#cancelLoadBtn").hidden=false;
- const btn=$("#loadBtn");btn.disabled=true;$("#demoBtn").disabled=true;$("#prog").hidden=false;$("#prog").value=0;
- const files={};let deviceUsed="wasm";
- const progress=p=>{if(p.file&&p.total)files[p.file]={loaded:p.loaded||0,total:p.total};
-  const tot=Object.values(files).reduce((a,f)=>a+f.total,0),got=Object.values(files).reduce((a,f)=>a+f.loaded,0);
-  const pct=tot?Math.min(100,got/tot*100):(p.progress||0);$("#prog").value=pct;
-  $("#loadStatus").textContent=`Downloading Minico M1.1 (${deviceUsed}) · ${Math.round(pct)}% · ${(got/1048576).toFixed(0)} / ${(tot/1048576).toFixed(0)} MB. Keep this tab open.`};
- try{
-  $("#loadStatus").textContent="Loading Transformers.js runtime…";
+let loadCancelled=false,workerSeq=0;const workerPending=new Map();
+function minicoWorkerMain(){
+ let tokenizer=null,model=null,TextStreamer=null,deviceUsed="";
+ const post=(type,data={})=>self.postMessage({type,...data});
+ async function load(id){
+  const files={};let lastPct=-1;
+  const progress=p=>{if(p.file&&p.total)files[p.file]={loaded:p.loaded||0,total:p.total};
+   const tot=Object.values(files).reduce((a,f)=>a+f.total,0),got=Object.values(files).reduce((a,f)=>a+f.loaded,0);
+   const pct=tot?Math.min(100,got/tot*100):(p.progress||0);
+   if(Math.abs(pct-lastPct)>=.25||pct>=100){lastPct=pct;post("progress",{id,pct,got,tot,deviceUsed})}};
+  post("status",{id,text:"Loading Transformers.js runtime in worker…"});
   let T=null;const cdns=["https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.min.js","https://unpkg.com/@huggingface/transformers@4.3.1/dist/transformers.min.js","https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.min.js"];
   for(const url of cdns){try{T=await import(url);if(T.AutoModelForCausalLM)break;T=null}catch(e){console.warn("CDN failed",url,e)}}
   if(!T)throw new Error("Transformers.js runtime could not download from any CDN");
   if(T.env){T.env.useBrowserCache=true;T.env.allowLocalModels=false}
-  const id="Mincofficial/Minico-M1.1-ONNX";
-  $("#loadStatus").textContent="Loading Minico tokenizer…";
-  tokenizer=await T.AutoTokenizer.from_pretrained(id,{progress_callback:progress});
-  let wantGPU=false;
-  try{wantGPU=!!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
-  // Official Minico demo: transformers 4.3.1, dtype q8, device webgpu (lfm2 unsupported in 3.x).
-  const attempts=wantGPU?[["q8","webgpu"]]:[["q4","wasm"]];
+  const modelId="Mincofficial/Minico-M1.1-ONNX";
+  post("status",{id,text:"Loading Minico tokenizer in worker…"});
+  tokenizer=await T.AutoTokenizer.from_pretrained(modelId,{progress_callback:progress});
+  let wantGPU=false;try{wantGPU=!!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
+  if(!wantGPU)throw new Error("WebGPU is required for Minico M1.1 q8 in this game. Open in Chrome/Edge with WebGPU enabled, or use the labelled demo brain. WASM q4 is not supported (GatherBlockQuantized session error).");
+  const attempts=[["q8","webgpu"]];
   let lastErr=null;
   for(const[dtype,device]of attempts){deviceUsed=device+" "+dtype;
-   try{$("#loadStatus").textContent="Loading Minico M1.1 "+dtype+" on "+device+"…";
-    model=await T.AutoModelForCausalLM.from_pretrained(id,{dtype,device,progress_callback:progress});
-    lastErr=null;break}catch(e){console.warn(dtype,device,e);lastErr=e;model=null;
-    $("#loadStatus").textContent=dtype+"/"+device+" failed ("+(e.message||e)+"), trying next route…"}}
+   try{post("status",{id,text:"Compiling Minico M1.1 "+dtype+" on "+device+" in worker…",deviceUsed});
+    model=await T.AutoModelForCausalLM.from_pretrained(modelId,{dtype,device,progress_callback:progress});lastErr=null;break}
+   catch(e){console.warn(dtype,device,e);lastErr=e;model=null;post("status",{id,text:dtype+"/"+device+" failed ("+(e.message||e)+")",deviceUsed})}}
   if(!model)throw lastErr||new Error("model session failed");
-  if(loadCancelled)return;
   TextStreamer=T.TextStreamer;
-  $("#loadStatus").textContent="Minico loaded on "+deviceUsed+". Warming up one token to prove it runs…";
+  post("status",{id,text:"Minico loaded on "+deviceUsed+". Warming up one token in worker…",deviceUsed});
   const warm=tokenizer("<|startoftext|><|im_start|>user\nHi<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",{return_dict:true,add_special_tokens:false});
   await model.generate({...warm,max_new_tokens:1,do_sample:false});
+  post("ready",{id,deviceUsed});
+ }
+ async function generate(msg){
+  if(!model||!tokenizer)throw new Error("Minico worker is not ready");
+  const inputs=tokenizer(msg.prompt,{return_dict:true,add_special_tokens:false});
+  let out="";const streamer=new TextStreamer(tokenizer,{skip_prompt:true,callback_function:t=>{out+=t;post("token",{id:msg.id,text:out})}});
+  await model.generate({...inputs,max_new_tokens:msg.think?180:90,do_sample:true,temperature:.3,top_k:50,repetition_penalty:1.05,streamer});
+  post("done",{id:msg.id,text:out});
+ }
+ self.onmessage=async e=>{const msg=e.data;try{
+   if(msg.type==="load")await load(msg.id);
+   else if(msg.type==="generate")await generate(msg);
+  }catch(err){post("error",{id:msg.id,message:String(err&&err.message||err)})}};
+}
+function makeModelWorker(){
+ if(modelWorker)modelWorker.terminate();
+ const blob=new Blob(["("+minicoWorkerMain.toString()+")()"],{type:"text/javascript"});
+ const url=URL.createObjectURL(blob);
+ modelWorker=new Worker(url,{type:"module"});URL.revokeObjectURL(url);modelReady=false;
+ modelWorker.onmessage=e=>{const m=e.data,p=workerPending.get(m.id);if(!p)return;
+  if(m.type==="progress"||m.type==="status"){p.onProgress&&p.onProgress(m);p.touch&&p.touch()}
+  else if(m.type==="token"){p.onToken&&p.onToken(m.text);p.touch&&p.touch()}
+  else if(m.type==="ready"||m.type==="done"){workerPending.delete(m.id);clearTimeout(p.timer);p.resolve(m)}
+  else if(m.type==="error"){workerPending.delete(m.id);clearTimeout(p.timer);p.reject(new Error(m.message))}};
+ modelWorker.onerror=e=>{const err=new Error(e.message||"Minico worker crashed");
+  for(const[id,p]of workerPending){clearTimeout(p.timer);p.reject(err)}workerPending.clear();modelReady=false};
+ return modelWorker;
+}
+function workerCall(msg,{onProgress,onToken,timeout=90000}={}){
+ if(!modelWorker)makeModelWorker();
+ const id=++workerSeq;
+ return new Promise((resolve,reject)=>{
+  const p={resolve,reject,onProgress,onToken,timer:null,touch:null};
+  p.touch=()=>{clearTimeout(p.timer);p.timer=setTimeout(()=>{
+   workerPending.delete(id);
+   if(modelWorker){modelWorker.terminate();modelWorker=null}modelReady=false;
+   reject(new Error("Minico worker timed out after "+Math.round(timeout/1000)+"s with no progress. Retry real Minico; cached files should make it faster."));
+  },timeout)};
+  workerPending.set(id,p);p.touch();
+  modelWorker.postMessage({...msg,id});
+ });
+}
+function workerGenerate(prompt,think,onToken){
+ return workerCall({type:"generate",prompt,think},{onToken,timeout:120000}).then(m=>m.text);
+}
+$("#cancelLoadBtn").onclick=()=>{loadCancelled=true;
+ if(modelWorker){modelWorker.terminate();modelWorker=null}
+ for(const[id,p]of workerPending){clearTimeout(p.timer);p.reject(new Error("cancelled"))}workerPending.clear();
+ modelReady=false;$("#cancelLoadBtn").hidden=true;$("#prog").hidden=true;$("#loadBtn").disabled=false;$("#demoBtn").disabled=false;
+ $("#loadStatus").textContent="Download cancelled. Playing labelled demo brain.";startRender();startGame("demo")};
+async function loadModel(){loadCancelled=false;$("#cancelLoadBtn").hidden=false;
+ const btn=$("#loadBtn");btn.disabled=true;$("#demoBtn").disabled=true;$("#prog").hidden=false;$("#prog").value=0;
+ stopRender(); // free main thread/GPU presentation while worker downloads, compiles, warms up
+ $("#loadStatus").textContent="Starting Minico worker… game rendering paused so the tab stays responsive.";
+ try{
+  makeModelWorker();
+  const ready=await workerCall({type:"load"},{timeout:120000,onProgress:m=>{
+   if(m.type==="progress"){$("#prog").value=m.pct;
+    $("#loadStatus").textContent=`Downloading Minico M1.1 (${m.deviceUsed||"worker"}) · ${Math.round(m.pct)}% · ${(m.got/1048576).toFixed(0)} / ${(m.tot/1048576).toFixed(0)} MB. Worker loading, keep tab open.`}
+   else if(m.text)$("#loadStatus").textContent=m.text}});
+  if(loadCancelled)return;
+  modelReady=true;modelDevice=ready.deviceUsed||"worker";
   $("#cancelLoadBtn").hidden=true;$("#prog").value=100;
-  $("#loadStatus").textContent="✅ Minico M1.1 awake ("+deviceUsed+", cached). Villagers think on your device.";
-  btn.disabled=false;$("#demoBtn").disabled=false;startGame("minico");
- }catch(e){console.error(e);btn.disabled=false;$("#demoBtn").disabled=false;$("#prog").hidden=true;$("#cancelLoadBtn").hidden=true;
+  $("#loadStatus").textContent="✅ Minico M1.1 awake ("+modelDevice+", worker, cached). Villagers think on your device.";
+  btn.disabled=false;$("#demoBtn").disabled=false;startRender();startGame("minico");
+ }catch(e){if(loadCancelled)return;console.error(e);modelReady=false;
+  btn.disabled=false;$("#demoBtn").disabled=false;$("#prog").hidden=true;$("#cancelLoadBtn").hidden=true;startRender();
   $("#loadStatus").textContent="❌ Minico failed: "+(e.message||e)+". Check connection / free storage, retry real Minico, or use scripted demo."}}
 $("#loadBtn").onclick=loadModel;
 let lastScoreText="";
