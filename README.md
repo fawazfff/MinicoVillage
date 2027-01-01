@@ -61,3 +61,17 @@ falling back to scripted replies, dialogue busy state always resets, typing
 in chat no longer moves the player, accidental restart needs a second tap,
 phone HUD no longer overlaps, and accessibility labels/pressed states were
 added across dialogue, difficulty, inventory and download progress.
+
+## Performance pass
+Static village (ground, paths, pond, flowers, fence, gate arch) is
+pre-rendered once to an offscreen layer and blitted per frame; trees, stall,
+hut and well are cached sprites; offscreen villagers/props/ambient life are
+culled. Adaptive quality tiers (full / balanced / low-end) scale resolution,
+particles, ambient counts and minimap rate, starting lower on phones and
+weak hardware and dropping further only under sustained slow frames. Title,
+pause and end screens render at 30fps. Minimap background, lamp glow and
+nameplate widths are cached; HUD quest steps rebuild only on change;
+typewriter and model-token streaming throttle DOM writes; model inference
+stays in the Web Worker. Easier play: wider talk radius, bigger tap targets,
+tap-a-villager auto-walk-and-talk, pulsing TALK button, offscreen objective
+arrow, faster walking.
