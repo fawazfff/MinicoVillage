@@ -32,21 +32,29 @@ barn, garden, market, lake) and find hidden sun coins for extra coins.
   Mute any time with the 🔊 / 🎵 buttons.
 - Difficulty: Cozy / Normal / Hard. Best escape time is saved on your device.
 
-## How to load the real Minico model
+## Play demo, or load the real Minico model
 
-Two ways, both load the same real model:
+The first screen shows both choices clearly. Nothing is forced:
 
-- On the first screen, press the big **🧠 Play with real Minico M1.1** button.
-- Or start the scripted demo first, then press **🧠 Load real Minico** at the
-  bottom of the screen any time during the game. Your game, coins and trust
-  stay exactly as they are — only the villagers' brain switches.
+- **▶ Play demo** starts instantly with no download. Villagers use scripted
+  lines so you can learn the village. It is always labelled DEMO on screen.
+- **🧠 Load Minico M1.1** gives the villagers a real brain: real replies to
+  your own words, memory of your recent talk, rumours and trust that change,
+  and real actions (sell, heal, open the gate) checked by the game rules.
+
+Inside the game, a big **🧠 Load Minico M1.1** button stays on the side of
+the screen the whole time. Press it and a panel first explains what Minico
+does in the game, then **Load now** starts the download with progress.
+Cancel any time and keep playing the demo. When loading finishes, your game,
+coins, trust and progress stay exactly as they are — only the villagers'
+brain switches. If loading fails, the panel says why honestly and your demo
+game is untouched.
 
 First load downloads about **491MB** (q8) from Hugging Face and caches it in
-your browser, so later loads are much faster. The game clock pauses while it
-loads. You need **Chrome or Edge with WebGPU** for the real model.
-
-The **scripted demo** is only a fallback with canned lines so anyone can learn
-the village without the download. It is always labelled DEMO on screen.
+your browser, so later loads are much faster. It runs locally on your device
+with WebGPU — no server, no API key, your words never leave the tab. The
+game clock pauses while it loads. You need **Chrome or Edge with WebGPU**
+for the real model.
 
 ## How the model is used
 

@@ -54,20 +54,32 @@ button{font-family:Nunito,sans-serif;font-weight:800;cursor:pointer}
 /* overlays */
 .overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(20,32,18,.55);padding:16px}
 .overlay.hidden{display:none}
-.panel{background:#fff7e0;border:4px solid #2b2118;border-radius:22px;box-shadow:8px 8px 0 rgba(0,0,0,.45);padding:18px 24px;max-width:560px;width:100%;text-align:center;max-height:92vh;overflow:auto}
-.panel h1{font-family:Fredoka,sans-serif;font-size:clamp(30px,6vw,44px);margin:0 0 2px;letter-spacing:.5px}
+.panel{background:#fff7e0;border:4px solid #2b2118;border-radius:22px;box-shadow:8px 8px 0 rgba(0,0,0,.45);padding:14px 20px;max-width:620px;width:100%;text-align:center;max-height:94vh;overflow:auto}
+.panel h1{font-family:Fredoka,sans-serif;font-size:clamp(28px,5vw,38px);margin:0;letter-spacing:.5px}
 .panel h2{font-family:Fredoka,sans-serif;font-size:32px;margin:0 0 6px}
 .panel p{font-weight:700;color:#54432f;line-height:1.42;margin:6px 0}
 .panel .goal{background:#ffe08a;border:3px solid #2b2118;border-radius:14px;padding:10px 14px;font-size:16px;color:#2b2118}
 .keys{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:8px 0}
 .key{background:#fff;border:2.5px solid #2b2118;border-bottom-width:5px;border-radius:9px;padding:5px 11px;font-size:13px;font-weight:800}
 .btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-#loadStatus{font-size:14px;min-height:20px}
-.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0;text-align:left}
-.howto div{background:#fff;border:3px solid #2b2118;border-radius:14px;padding:10px;box-shadow:3px 3px 0 #2b2118;font-size:13px;font-weight:800;line-height:1.35}
+#loadStatus{font-size:13px;margin:2px 0}
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0;text-align:left}
+.howto div{background:#fff;border:3px solid #2b2118;border-radius:14px;padding:8px;box-shadow:3px 3px 0 #2b2118;font-size:12.5px;font-weight:800;line-height:1.3}
 .howto b{display:block;font-family:Fredoka,sans-serif;font-size:16px;margin-bottom:3px}
-#loadMidBtn{background:#31572c;color:#fff7e0;border:3px solid #2b2118;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
-#loadMidBtn:disabled{opacity:.75}
+#loadMidBtn{position:absolute;z-index:7;right:12px;top:50%;transform:translateY(-50%);width:158px;padding:18px 14px;border-radius:20px;background:#31572c;color:#fff7e0;border:4px solid #2b2118;box-shadow:5px 5px 0 rgba(0,0,0,.4);font-family:Fredoka,sans-serif;font-size:19px;line-height:1.25;text-align:center}
+#loadMidBtn small{display:block;font-family:Nunito,sans-serif;font-size:12px;font-weight:800;opacity:.92;margin-top:5px;line-height:1.3}
+#loadMidBtn:active{transform:translateY(-50%) translate(2px,2px);box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+#loadMidBtn:disabled{opacity:.8;cursor:wait}
+#loadMidBtn.hidden{display:none}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:9px 0;text-align:left}
+.choice{background:#fff;border:3px solid #2b2118;border-radius:16px;padding:10px 12px;box-shadow:3px 3px 0 #2b2118}
+.choice b{font-family:Fredoka,sans-serif;font-size:17px;display:block;margin-bottom:4px}
+.choice p{font-size:13px;margin:0 0 8px;line-height:1.35}
+.choice .bigbtn{width:100%;padding:13px 10px;font-size:16px}
+.choice.real{background:#e7f3df}
+.minicoList{text-align:left;margin:10px auto;max-width:460px;padding-left:22px;font-weight:700;color:#54432f;line-height:1.5}
+#minicoError{background:#ffd9d0;border:3px solid #2b2118;border-radius:14px;padding:10px 14px;color:#7c2d12}
+#minicoError.hidden{display:none}
 .spin{width:44px;height:44px;margin:8px auto;border:6px solid #e3c48d;border-top-color:#c2410c;border-radius:50%;animation:spin 0.9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:640px){.howto{grid-template-columns:1fr;gap:6px}.howto div{padding:7px 10px;font-size:12px}.howto b{display:inline;font-size:14px;margin-right:6px}#brainbar{max-width:62vw}.keys{display:none}.panel{max-height:96vh}}
@@ -94,7 +106,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #f4d35e;outline-offse
 @media(max-width:640px){#invbar{bottom:auto;top:150px;max-width:58vw}#questSteps{display:none}#hint{bottom:8px;font-size:11px}#minimap{width:96px;height:62px;bottom:auto;top:118px}}
 @media(pointer:coarse){#minimap{bottom:auto;top:118px}}
 @media(pointer:coarse){#joy{display:block}#talkBtn{display:block}#brainbar{bottom:auto;top:64px}}
-@media(max-width:640px){.panel{padding:18px 16px}.panel h1{font-size:36px}.keys .key:first-child{display:none}#objective{max-width:158px;padding:7px 9px}#objective b{font-size:13px}#objective span{font-size:11px}.qstep{font-size:9px;padding:1px 5px;border-width:1.5px}.pill{font-size:12px;padding:5px 8px}.iconbtn{width:40px;height:40px;min-width:40px;font-size:15px}#stats{gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:52vw}#dlgText{font-size:15px}#joy{display:block;bottom:70px}#talkBtn{display:block;bottom:84px}#brainbar{bottom:198px;top:auto;left:12px;flex-direction:column;align-items:flex-start;gap:5px}#minimap{width:88px;height:56px;top:176px;bottom:auto;right:12px}#toast{top:158px;font-size:12px}}
+@media(max-width:640px){.choices{grid-template-columns:1fr}.choice{padding:9px 11px}.choice p{margin-bottom:7px}#loadMidBtn{width:118px;padding:13px 9px;font-size:16px;right:8px;top:44%}#loadMidBtn small{font-size:11px}.panel{padding:12px 14px}.panel h1{font-size:30px}.panel p{font-size:13.5px;line-height:1.35;margin:4px 0}.panel .goal{font-size:14px;padding:8px 10px}.choice p{font-size:12.5px}.choice .bigbtn{padding:11px 8px}.seg{margin:6px 0}.seg button{padding:6px 11px}#bestLine{font-size:12px;margin:0}.keys .key:first-child{display:none}#objective{max-width:158px;padding:7px 9px}#objective b{font-size:13px}#objective span{font-size:11px}.qstep{font-size:9px;padding:1px 5px;border-width:1.5px}.pill{font-size:12px;padding:5px 8px}.iconbtn{width:40px;height:40px;min-width:40px;font-size:15px}#stats{gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:52vw}#dlgText{font-size:15px}#joy{display:block;bottom:70px}#talkBtn{display:block;bottom:84px}#brainbar{bottom:198px;top:auto;left:12px;flex-direction:column;align-items:flex-start;gap:5px}#minimap{width:88px;height:56px;top:176px;bottom:auto;right:12px}#toast{top:158px;font-size:12px}}
 </style></head><body>
 <div id="wrap">
 <canvas id="game" role="img" aria-label="Minico Village game world. Walk to villagers and talk to earn the guard trust before night."></canvas>
@@ -113,9 +125,9 @@ button:focus-visible,input:focus-visible{outline:4px solid #f4d35e;outline-offse
 <div class="hud" id="hint">Walk with WASD, arrows, tap, or joystick</div>
 <div class="hud" id="brainbar">
   <span class="pill" id="brainPill">Brain: not loaded</span>
-  <button class="pill" id="loadMidBtn" title="Download and load the real Minico M1.1 model in your browser">🧠 Load real Minico</button>
   <button class="pill" id="thinkBtn" title="Minico thinking on/off">Thinking: off</button>
 </div>
+<button id="loadMidBtn" class="hidden" title="Load the real Minico M1.1 model in your browser" aria-label="Load Minico M1.1, the real villager brain">🧠 Load<br>Minico M1.1<small>real villager brain · tap to see how</small></button>
 
 <canvas id="minimap" width="264" height="168" aria-label="Village map"></canvas>
 <div id="toast" role="status"></div>
@@ -134,23 +146,49 @@ button:focus-visible,input:focus-visible{outline:4px solid #f4d35e;outline-offse
 
 <div class="overlay" id="titleOverlay"><div class="panel">
   <h1>🏡 Minico Village</h1>
-  <p><b>A tiny village game where the villagers really think.</b> Mara, Gord and Hana share one <b>Minico M1.1</b> brain running inside your browser. No server. No API key. Talk to them in your own words.</p>
+  <p><b>A tiny village game where the villagers really think.</b> Mara, Gord and Hana can share one <b>Minico M1.1</b> brain in your browser. No server. No API key.</p>
   <p class="goal">🎯 <b>Your goal:</b> earn Gord the Guard's trust, get him to <b>open the north gate</b>, and walk out <b>before night falls</b>.</p>
   <div class="howto">
     <div><b>1 · Talk 💬</b>Walk to Mara first. Tap a villager, or press E near them.</div>
     <div><b>2 · Help 🤝</b>Buy an apple, run an errand, bring tea or herbs. Trust goes up.</div>
     <div><b>3 · Escape 🚪</b>Ask Gord to open the gate, then walk north out of the village.</div>
   </div>
-  <p>⚠️ Careful: tell one villager a secret and the rumour spreads to the others. Trust falls and prices rise.</p>
-  <div class="keys"><span class="key">W A S D / ←↑↓→ move</span><span class="key">E talk</span><span class="key">Tap / click to walk</span><span class="key">Joystick on phone</span><span class="key">🎵 Music starts on first tap</span></div>
+  <p style="margin:2px 0">⚠️ Tell one villager a secret and the rumour spreads. Trust falls, prices rise.</p>
+  <div class="keys" style="margin:4px 0"><span class="key">WASD / arrows move</span><span class="key">E talk</span><span class="key">Tap to walk</span><span class="key">🎵 Music on first tap</span></div>
   <div class="seg" id="diffSeg" role="group" aria-label="Difficulty"><button data-diff="cozy">🌿 Cozy</button><button data-diff="normal" class="on">☀️ Normal</button><button data-diff="hard">🌙 Hard</button></div>
   <p id="bestLine"></p>
-  <div class="btnrow">
-    <button class="bigbtn" id="loadBtn" style="font-size:19px;padding:16px 28px">🧠 Play with real Minico M1.1 · 491MB</button>
-    <button class="bigbtn alt" id="demoBtn" style="font-size:13px;padding:9px 16px;opacity:.85">Start now: scripted demo (no download)</button>
+  <div class="choices">
+    <div class="choice">
+      <b>▶ Play demo now</b>
+      <p>Starts instantly, no download. Scripted villager lines. Switch any time with the big side button in game.</p>
+      <button class="bigbtn" id="demoBtn">▶ Play demo</button>
+    </div>
+    <div class="choice real">
+      <b>🧠 Load Minico M1.1</b>
+      <p>Real replies to your words, memory, rumours, trust. About 491MB once, cached, then local on your device (WebGPU).</p>
+      <button class="bigbtn" id="loadBtn" style="background:#31572c">🧠 Load Minico M1.1</button>
+    </div>
   </div>
-  <p id="loadStatus"><b>Real Minico</b> downloads once from Hugging Face, caches in your browser, then villagers think locally on your device (WebGPU, Chrome/Edge). <b>Demo</b> is scripted lines only, but you can press <b>🧠 Load real Minico</b> any time during the game to switch.</p>
+  <p id="loadStatus">Not sure? Play demo first, load Minico later. Your game stays as it is when you switch.</p>
   <progress id="prog" value="0" max="100" aria-label="Minico download progress" hidden></progress><div class="btnrow"><button class="bigbtn alt" id="cancelLoadBtn" hidden>Cancel download, play demo</button></div>
+</div></div>
+
+<div class="overlay hidden" id="minicoOverlay" style="z-index:21" role="dialog" aria-modal="true" aria-labelledby="minicoTitle"><div class="panel">
+  <h2 id="minicoTitle">🧠 Load Minico M1.1?</h2>
+  <p><b>Right now the villagers use scripted demo lines.</b> Load Minico and they get a real brain:</p>
+  <ul class="minicoList">
+    <li>💬 <b>Real replies</b> to anything you type, in each villager's own voice</li>
+    <li>🧠 <b>Memory:</b> each villager remembers your recent talk with them</li>
+    <li>🗣️ <b>Rumours and trust:</b> secrets spread, moods and trust change, prices rise</li>
+    <li>🚪 <b>Real actions:</b> Mara can sell, Hana can heal, Gord can open the gate (game rules still check every action)</li>
+    <li>💭 <b>Thinking switch:</b> deep thinking on, or quick replies off</li>
+  </ul>
+  <p>First load downloads about <b>491MB</b> once and caches it in your browser. It runs <b>locally on your device</b> with WebGPU (Chrome/Edge). <b>No server, no API key, your words never leave this tab.</b> The game clock pauses while it loads, and your coins, trust and progress stay exactly as they are.</p>
+  <p id="minicoError" class="hidden" role="alert"></p>
+  <div class="btnrow">
+    <button class="bigbtn" id="loadNowBtn" style="background:#31572c;font-size:18px;padding:15px 26px">🧠 Load now · 491MB</button>
+    <button class="bigbtn alt" id="keepDemoBtn">Keep playing demo</button>
+  </div>
 </div></div>
 
 <div class="overlay hidden" id="loadOverlay" style="z-index:20"><div class="panel">
@@ -158,7 +196,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #f4d35e;outline-offse
   <p id="loadOverlayStatus">Starting Minico worker…</p>
   <progress id="prog2" value="0" max="100" aria-label="Minico download progress"></progress>
   <p>The game clock is paused while Minico loads. First load downloads about 491MB and caches it. Keep this tab open.</p>
-  <div class="btnrow"><button class="bigbtn alt" id="cancelLoadBtn2">Cancel</button></div>
+  <div class="btnrow"><button class="bigbtn alt" id="cancelLoadBtn2">Cancel, keep demo</button></div>
 </div></div>
 
 <div class="overlay hidden" id="pauseOverlay"><div class="panel">
@@ -193,7 +231,7 @@ function freshState(){const d=DIFFS[chosenDiff];return{started:false,demo:false,
  pickups:[[2050,330],[2220,980],[1850,1320],[420,1330],[120,1180],[1580,620]].map(([x,y])=>({x,y,got:false})),rumours:[],history:{mara:[],gord:[],hana:[]},kindCount:{},secretTold:{},boughtOnce:false,teaOnce:false,teaGoOnce:false,giftCount:0,teaGiftCount:0,runId:0,met:{},talking:null,over:false,won:false,shake:0,objective:0,paused:false,squash:0,stepAcc:0}}
 S=freshState();
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let modelWorker=null,modelReady=false,modelDevice="",busy=false,loadingModel=false;
+let modelWorker=null,modelReady=false,modelDevice="",busy=false,loadingModel=false,minicoPanelOpen=false;
 const particles=[],particlePool=[],rumourFx=[],floaters=[];
 function spawnParticle(o){const cap=quality<.75?55:115;if(particles.length>=cap&&(o.dust||o.emoji==="🍃"))return;if(particles.length>=cap+40)return;const p=particlePool.pop()||{};Object.assign(p,{vx:0,vy:0,life:1,emoji:"",size:14,dust:false},o);particles.push(p)}
 const trees=[[1700,240],[1950,520],[2200,300],[1780,900],[2100,1220],[1500,1180],[650,1280],[250,1280],[2250,720],[1620,420],[140,220],[240,640],[520,240],[560,760],[1040,250],[1420,240],[1460,640],[1080,820],[420,860],[180,860],[620,560],[980,560],[1340,820],[90,470],[1510,470]].map(([x,y],i)=>({x,y,s:.85+((i*37)%40)/100}));
@@ -474,7 +512,7 @@ addEventListener("keydown",e=>{const tag=(e.target&&e.target.tagName)||"";if(tag
   const k=nearNPC();if(k)openDialogue(k);else talkBufferUntil=performance.now()+450; // input buffering: pressed just before arriving still counts
  }
  if(e.key.toLowerCase()==="p")setPaused(!S.paused);
- if(e.key==="Escape"){if(S.talking)closeDialogue();else setPaused(!S.paused)}
+ if(e.key==="Escape"){if(minicoPanelOpen)hideMinicoPanel();else if(S.talking)closeDialogue();else setPaused(!S.paused)}
  if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault()});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=false;joyVec={x:0,y:0}});
 addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
@@ -549,7 +587,7 @@ function updateHUD(){syncInv();
  const inv=[["🍎",S.inv.apples],["🍵",S.inv.tea],["🌿",S.inv.herbs],["✉️",S.inv.letter]].filter(x=>x[1]>0);
  const invHTML=inv.length?inv.map(x=>`<span class="pill">${x[0]} ${x[1]}</span>`).join(""):'<span class="pill">🎒 empty</span>';
  if(hudCache.inv!==invHTML){hudCache.inv=invHTML;$("#invbar").innerHTML=invHTML}
- const hint=!S.started?"Choose difficulty, then load Minico or demo":S.talking?"Pick a chip or type your own words":S.gateOpen?"Walk north through the open gate":nearNPC()?"Press E or tap TALK":"Follow the yellow ! marker, tap a villager to walk over";
+ const hint=!S.started?"Play demo now, or load Minico M1.1":S.talking?"Pick a chip or type your own words":S.gateOpen?"Walk north through the open gate":nearNPC()?"Press E or tap TALK":"Follow the yellow ! marker, tap a villager to walk over";
  setText("#hint",hint);
  const m=Math.floor(Math.max(0,S.timeLeft)/60),s=Math.floor(Math.max(0,S.timeLeft)%60);
  const icon=S.timeLeft>150?"☀️":S.timeLeft>75?"🌤️":S.timeLeft>30?"🌇":"🌙";
@@ -559,8 +597,9 @@ function updateHUD(){syncInv();
  $("#inv").hidden=S.apples===0;setText("#inv","🍎 "+S.apples);
  setText("#brainPill",S.brain==="minico"?(modelReady?"🧠 Minico M1.1 · local":"⚠️ Minico worker stopped"):S.brain==="demo"?"Brain: DEMO scripted":"Brain: not loaded");
  setText("#thinkBtn","Thinking: "+(S.think?"on":"off"));
- const lb=$("#loadMidBtn");const lbText=modelReady?"🧠 Minico loaded ✓":loadingModel?"🧠 Loading Minico…":"🧠 Load real Minico";
- if(hudCache.lb!==lbText){hudCache.lb=lbText;lb.textContent=lbText;lb.disabled=modelReady||loadingModel}
+ const lb=$("#loadMidBtn");lb.classList.toggle("hidden",!S.started);
+ const lbHTML=modelReady?"🧠 Minico M1.1<small>loaded ✓ villagers think locally</small>":loadingModel?"🧠 Loading…<small>Minico M1.1 is downloading</small>":"🧠 Load<br>Minico M1.1<small>real villager brain · tap to see how</small>";
+ if(hudCache.lb!==lbHTML){hudCache.lb=lbHTML;lb.innerHTML=lbHTML;lb.disabled=loadingModel}
  const obj=S.gateOpen?["The gate is open!","Walk north through the gate before night."]
   :S.npc.gord.trust>=S.need?["Gord trusts you","Ask Gord to open the gate."]
   :S.inv.letter>0?["Deliver Mara's letter","Take it to Hana at her hut, east side."]
@@ -578,7 +617,7 @@ function updateHUD(){syncInv();
  const talkNear=!!nearNPC()&&!S.talking;if(hudCache.talkNear!==talkNear){hudCache.talkNear=talkNear;$("#talkBtn").classList.toggle("pulse",talkNear)}
 }
 function step(dt,t){
- if(S.paused)return;
+ if(S.paused||minicoPanelOpen)return; // clock + movement pause while the Minico explain panel is open
  if(S.started&&!S.over){
   if(!busy)S.timeLeft-=dt*(S.talking?.25:1);
   if(!busy)S.elapsed+=dt;
@@ -778,7 +817,7 @@ document.addEventListener("visibilitychange",()=>{
 function setPaused(v){if(!S.started||S.over)return;S.paused=v;
  $("#pauseOverlay").classList.toggle("hidden",!v);$("#pauseBtn").textContent=v?"▶":"⏸";
  if(v)toast("Paused ⏸")}
-$("#pauseBtn").onclick=()=>S.started?setPaused(!S.paused):toast("Load Minico or demo first, then pause with P");
+$("#pauseBtn").onclick=()=>S.started?setPaused(!S.paused):toast("Play demo or load Minico first, then pause with P");
 $("#helpBtn").onclick=()=>S.started?setPaused(true):toast("Goal: earn Gord trust, open gate, walk out before night");
 $("#resumeBtn").onclick=()=>setPaused(false);
 $("#pauseRestartBtn").onclick=()=>{S.paused=false;$("#pauseOverlay").classList.add("hidden");restart()};
@@ -1022,8 +1061,8 @@ function cancelLoad(){loadCancelled=true;loadingModel=false;
  if(modelWorker){modelWorker.terminate();modelWorker=null}
  for(const[id,p]of workerPending){clearTimeout(p.timer);p.reject(new Error("cancelled"))}workerPending.clear();
  modelReady=false;$("#cancelLoadBtn").hidden=true;$("#prog").hidden=true;$("#loadBtn").disabled=false;$("#demoBtn").disabled=false;
- $("#loadOverlay").classList.add("hidden");startRender();updateHUD();
- if(S.started){toast("Minico load cancelled. Still playing "+(S.brain==="demo"?"scripted demo":"current brain")+". Press 🧠 Load real Minico to retry.")}
+ $("#loadOverlay").classList.add("hidden");minicoPanelOpen=false;$("#minicoOverlay").classList.add("hidden");startRender();updateHUD();
+ if(S.started){toast("Minico load cancelled. Still playing "+(S.brain==="demo"?"scripted demo":"current brain")+". Press the big 🧠 Load Minico M1.1 button to retry.")}
  else{$("#loadStatus").textContent="Download cancelled. Playing labelled demo brain.";startGame("demo")}}
 $("#cancelLoadBtn").onclick=cancelLoad;$("#cancelLoadBtn2").onclick=cancelLoad;
 function setLoadStatus(txt,pct){$("#loadStatus").textContent=txt;$("#loadOverlayStatus").textContent=txt;
@@ -1031,11 +1070,11 @@ function setLoadStatus(txt,pct){$("#loadStatus").textContent=txt;$("#loadOverlay
 async function loadModel(){if(modelReady){toast("🧠 Real Minico is already loaded and thinking locally.");return}
  if(loadingModel)return;
  let adapter=null;try{adapter=navigator.gpu&&await navigator.gpu.requestAdapter()}catch(e){}
- if(!adapter){const msg="❌ WebGPU not available in this browser. Use Chrome/Edge with WebGPU for real Minico, or keep playing the scripted demo.";
-  setLoadStatus(msg);toast(msg);sfx("error");return}
+ if(!adapter){const msg="❌ WebGPU is not available in this browser, so Minico cannot run here. Use Chrome or Edge with WebGPU for the real brain, or keep playing the scripted demo.";
+  setLoadStatus(msg);showMinicoPanel(msg);sfx("error");return}
  loadCancelled=false;loadingModel=true;updateHUD();
  const wasStarted=S.started;
- $("#cancelLoadBtn").hidden=false;$("#loadOverlay").classList.remove("hidden");
+ $("#cancelLoadBtn").hidden=false;minicoPanelOpen=false;$("#minicoOverlay").classList.add("hidden");$("#loadOverlay").classList.remove("hidden");
  const btn=$("#loadBtn");btn.disabled=true;$("#demoBtn").disabled=true;$("#prog").hidden=false;$("#prog").value=0;$("#prog2").value=0;
  stopRender(); // clock + rendering pause while worker downloads/compiles/warms up
  setLoadStatus("Starting Minico worker… game paused so the tab stays responsive.",0);
@@ -1055,9 +1094,19 @@ async function loadModel(){if(modelReady){toast("🧠 Real Minico is already loa
  }catch(e){if(loadCancelled)return;console.error(e);modelReady=false;loadingModel=false;
   btn.disabled=false;$("#demoBtn").disabled=false;$("#prog").hidden=true;$("#cancelLoadBtn").hidden=true;
   $("#loadOverlay").classList.add("hidden");startRender();updateHUD();sfx("error");
-  const msg="❌ Minico failed: "+(e.message||e)+". Check connection / free storage, then press 🧠 Load real Minico to retry"+(wasStarted?". Your demo game is untouched.":", or use scripted demo.");
-  setLoadStatus(msg);toast(msg)}}
-$("#loadBtn").onclick=loadModel;$("#loadMidBtn").onclick=()=>{ensureAudio();loadModel()};
+  const msg="❌ Minico failed to load: "+(e.message||e)+". Check your connection and free storage, then press Load now to retry"+(wasStarted?". Your demo game is untouched.":", or play the demo.");
+  setLoadStatus(msg);showMinicoPanel(msg)}}
+function showMinicoPanel(err){ensureAudio();minicoPanelOpen=true;
+ const e=$("#minicoError");e.textContent=err||"";e.classList.toggle("hidden",!err);
+ $("#loadNowBtn").textContent=modelReady?"🧠 Minico already loaded ✓":"🧠 Load now · 491MB";
+ $("#loadNowBtn").disabled=modelReady||loadingModel;
+ $("#keepDemoBtn").textContent=S.started?"Keep playing demo":"Not now, back to choices";
+ $("#minicoOverlay").classList.remove("hidden");$("#loadNowBtn").focus()}
+function hideMinicoPanel(){minicoPanelOpen=false;$("#minicoOverlay").classList.add("hidden")}
+$("#loadBtn").onclick=()=>showMinicoPanel();
+$("#loadMidBtn").onclick=()=>showMinicoPanel();
+$("#keepDemoBtn").onclick=()=>{hideMinicoPanel();if(S.started)toast("Still on scripted demo. The big 🧠 button loads Minico any time.")};
+$("#loadNowBtn").onclick=()=>{hideMinicoPanel();loadModel()};
 let lastScoreText="";
 function endGame(won){if(S.over)return;S.over=true;S.won=won;closeDialogue();
  const trustTotal=Object.values(S.npc).reduce((a,n)=>a+n.trust,0);
@@ -1108,7 +1157,7 @@ for(const b of document.querySelectorAll("#diffSeg button")){b.classList.toggle(
   const keepBrain=S.brain,kt=S.think,ks=S.sound,km=S.music;S=freshState();S.brain=keepBrain;S.think=kt;S.sound=ks;S.music=km;syncSettingButtons();showBest();updateHUD();toast(DIFFS[chosenDiff].label+": "+Math.floor(DIFFS[chosenDiff].time/60)+" min, Gord needs "+DIFFS[chosenDiff].need+" trust")}}
 function showBest(){const b=+localStorage.getItem("mv-best-"+chosenDiff)||0;$("#bestLine").textContent=b?"⭐ Best escape on "+DIFFS[chosenDiff].label+": "+b+" seconds":"No escape yet on "+DIFFS[chosenDiff].label+". Be the first."}
 showBest();syncSettingButtons();updateHUD();
-window.__mv={get S(){return S},get audioCtx(){return audioCtx},get modelReady(){return modelReady},loadModel,startGame,updateHUD,render,step,get quality(){return quality}};
+window.__mv={get S(){return S},get audioCtx(){return audioCtx},get modelReady(){return modelReady},loadModel,startGame,updateHUD,render,step,showMinicoPanel,get quality(){return quality}};
 // screenshot / playtest hooks: ?demo=1&scene=dialogue|rumour|gate|night
 const q=new URLSearchParams(location.search);
 if(q.get("autoload")){loadModel()}
