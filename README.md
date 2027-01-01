@@ -1,77 +1,91 @@
-# Minico Village
+# Minico Village 🏡
 
-A tiny 2D village game. Three villagers share one brain: **Minico M1.1**
-(350M) running entirely in your browser. No server, no API key.
+A tiny 2D village game where the villagers really think. Mara the merchant,
+Gord the guard and Hana the healer share one brain: **Minico M1.1** running
+entirely in your browser. No server, no API key.
 
-**Quest:** earn Gord the Guard's trust and get through the north gate before
-night falls (4 minutes). Buy an apple from Mara, gift it to Gord, be kind,
-drink Hana's tea for more time, and mind what secrets you tell: rumours
-travel between villagers and trust falls.
+## What is the goal?
 
-## Play
-- WASD / arrow keys, tap or click to walk, joystick + TALK button on phone
-- Walk up to Mara, Gord or Hana and press E (or TALK)
-- Say anything in the dialogue box, or use the suggested lines
-- Thinking toggle switches Minico M1.1 reasoning on/off
+🎯 Earn Gord the Guard's trust, get him to **open the north gate**, and walk
+out of the village **before night falls**.
+
+1. **Talk** — walk to Mara first. Tap a villager, or press **E** near them.
+2. **Help** — buy an apple, run an errand, bring tea or herbs. Trust goes up.
+3. **Escape** — ask Gord to open the gate, then walk north out.
+
+⚠️ Careful: tell one villager a secret and the rumour spreads to the others.
+Trust falls and Mara raises her apple price.
+
+More ways to earn trust: gift Gord an apple, deliver Mara's letter to Hana,
+pick pond herbs for Gord's knee, bring Gord warm tea, or use kind words.
+Hana's tea gives you more time. Explore the bigger village (bakery, library,
+barn, garden, market, lake) and find hidden sun coins for extra coins.
+
+## How to play
+
+- **Move:** WASD / arrow keys, tap or click to walk, joystick on phone
+- **Talk:** press **E** near a villager, tap them, or tap the TALK button
+- **Say anything** in the dialogue box, or use the suggested lines
+- **Thinking toggle:** switches Minico M1.1 reasoning on/off (deep vs quick)
+- **Music and sound** start after your first tap (browser rule). Both are
+  original procedural WebAudio — no audio files, nothing copyrighted.
+  Mute any time with the 🔊 / 🎵 buttons.
+- Difficulty: Cozy / Normal / Hard. Best escape time is saved on your device.
+
+## How to load the real Minico model
+
+Two ways, both load the same real model:
+
+- On the first screen, press the big **🧠 Play with real Minico M1.1** button.
+- Or start the scripted demo first, then press **🧠 Load real Minico** at the
+  bottom of the screen any time during the game. Your game, coins and trust
+  stay exactly as they are — only the villagers' brain switches.
+
+First load downloads about **491MB** (q8) from Hugging Face and caches it in
+your browser, so later loads are much faster. The game clock pauses while it
+loads. You need **Chrome or Edge with WebGPU** for the real model.
+
+The **scripted demo** is only a fallback with canned lines so anyone can learn
+the village without the download. It is always labelled DEMO on screen.
 
 ## How the model is used
+
 `Mincofficial/Minico-M1.1-ONNX` q8 via Transformers.js 4.3.1 in a Web
 Worker, WebGPU required (WASM q4 cannot create a GatherBlockQuantized
 session). Each villager reply is generated locally from that villager's
-facts, mood, trust and rumours heard. Action tags ([SELL], [HEAL],
-[OPEN_GATE], [REFUSE]) are parsed and validated by game rules before any
-state changes, so the model cannot cheat the quest. A clearly labelled
-scripted demo brain is only a fallback to learn the village.
+facts, mood, trust, rumours heard and recent talk. Action tags ([SELL],
+[HEAL], [OPEN_GATE], [REFUSE]) are parsed and validated by game rules before
+any state changes, so the model cannot cheat the quest.
+
+Loader details: Transformers.js 4.3.1 (3.x throws Unsupported model type:
+lfm2; the official Minico demo uses 4.3.1 q8 WebGPU) with CDN fallbacks,
+browser cache on, q8 WebGPU only in a Web Worker with game rendering paused
+during download/compile/warmup, aggregate MB progress, cancel button,
+no-progress timeout, and a one-token warmup before play. The prompt is built
+manually in the exact M1.1 chat format (empty think block when thinking is
+off) because the model card warns some Transformers.js versions ignore
+`enable_thinking`. Verified live: model loads, Mara replies locally.
 
 Built for the Minico Hackathon. Model under LFM Open License v1.0.
 
-## Game feel and web polish
+## Look, sound and performance
 
-Built with the sickn33/2d-games and sickn33/web-games skills: fixed-timestep
-simulation, camera look-ahead with frame-rate independent smoothing, squash
-and stretch, talk input buffering, foreground parallax layer, pause when the
-tab is hidden, adaptive resolution on slow devices, particle pooling, HUD
-update caching, PWA meta, minimap, quest step tracker, pause/help overlay,
-reduced-motion support and 44px touch targets.
+Pseudo-3D 2D: extruded side walls and roof shading on buildings, side-shaded
+characters with brows, eyes, nose and cheeks, offset shadows, Y-sorted depth,
+day-to-night tint with lamps and fireflies. The world is 2400×1500 with
+garden, market, bakery, library, barn and lake areas.
 
-## More ways to win
-Apple gift, Mara's letter errand to Hana, pond herbs for Gord's knee, tea
-gift, or kind words. Inventory bar, NPCs wander their homes, birds and
-butterflies by day, fireflies at dusk, difficulty (Cozy/Normal/Hard), sound
-and music settings, best escape time saved locally, ending score card with
-copy-to-share. Rumours have teeth: trust falls and Mara raises apple prices.
+Performance: static village pre-rendered once and blitted per frame (only the
+visible region), cached sprites for trees/buildings, offscreen culling,
+adaptive quality tiers scaling resolution/particles/ambient life, fixed
+timestep, camera look-ahead, particle pooling, HUD caching, minimap, pause
+when the tab is hidden, reduced-motion support. Model inference stays in the
+Web Worker so talking never freezes walking.
 
-## Model loading (judges)
-Use the big "Play with real Minico M1.1" button. Loader: Transformers.js
-4.3.1 (3.x throws Unsupported model type: lfm2; official Minico demo uses
-4.3.1 q8 WebGPU) with CDN fallbacks, browser cache on, q8 WebGPU only in a
-Web Worker with game rendering paused during download/compile/warmup,
-aggregate MB progress, cancel button, no-progress timeout, and a one-token
-warmup before play starts. Verified live: model loads, Mara replies locally.
-Villagers remember recent talk per character. Prompt is built manually in the exact
-M1.1 chat format (empty think block when thinking is off) because the model
-card warns some Transformers.js versions ignore `enable_thinking`.
+## Audit fixes kept
 
-## Post-entry audit fixes
-Negation-aware intent checks (saying you hate tea or did not steal no longer
-triggers a purchase or rumour), confessing theft to Gord now costs trust,
-repeat apple/tea gifts have diminishing trust, model [REFUSE] tags block
-transactions, a dead model worker is reported honestly instead of silently
-falling back to scripted replies, dialogue busy state always resets, typing
-in chat no longer moves the player, accidental restart needs a second tap,
-phone HUD no longer overlaps, and accessibility labels/pressed states were
-added across dialogue, difficulty, inventory and download progress.
-
-## Performance pass
-Static village (ground, paths, pond, flowers, fence, gate arch) is
-pre-rendered once to an offscreen layer and blitted per frame; trees, stall,
-hut and well are cached sprites; offscreen villagers/props/ambient life are
-culled. Adaptive quality tiers (full / balanced / low-end) scale resolution,
-particles, ambient counts and minimap rate, starting lower on phones and
-weak hardware and dropping further only under sustained slow frames. Title,
-pause and end screens render at 30fps. Minimap background, lamp glow and
-nameplate widths are cached; HUD quest steps rebuild only on change;
-typewriter and model-token streaming throttle DOM writes; model inference
-stays in the Web Worker. Easier play: wider talk radius, bigger tap targets,
-tap-a-villager auto-walk-and-talk, pulsing TALK button, offscreen objective
-arrow, faster walking.
+Negation-aware intent checks, diminishing trust from repeat gifts, model
+[REFUSE] blocks transactions, dead worker reported honestly (no scripted
+reply passed off as Minico), dialogue busy state always resets, chat typing
+never moves the player, accidental restart needs a second tap, phone HUD
+does not overlap, accessibility labels and pressed states throughout.
